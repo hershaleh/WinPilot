@@ -328,6 +328,7 @@ public partial class MainWindow : Window
                 ActionReadiness.NotImplemented => "עדיין בפיתוח",
                 ActionReadiness.Unsupported => "לא נתמכת",
                 ActionReadiness.Unavailable => "לא זמינה",
+                ActionReadiness.Unknown => "טרם נבדקה",
                 _ => "דורשת בדיקה"
             };
             return $"• {action.Name} [{status}] — {action.Description}{Environment.NewLine}  {check.Message}";
