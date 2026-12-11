@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly DiscoveryService _discoveryService = new();
     private readonly FindingActionAdvisor _actionAdvisor = new();
     private readonly ActionPreflightService _preflightService = new();
+    private readonly DiagnosticService _diagnosticService = new();
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -41,6 +42,25 @@ public partial class MainWindow : Window
     private void DashboardNav_Click(object sender, RoutedEventArgs e) => ShowPage(DashboardPage, "לוח הבקרה");
 
     private void DiscoveryNav_Click(object sender, RoutedEventArgs e) => ShowPage(DiscoveryPage, "סריקת המחשב");
+
+    private void DiagnosticsNav_Click(object sender, RoutedEventArgs e) => ShowPage(DiagnosticPage, "אבחון תקלות");
+
+    private void AnalyzeDiagnostic_Click(object sender, RoutedEventArgs e)
+    {
+        var description = DiagnosticDescriptionBox.Text;
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            DiagnosticStatusText.Text = "יש לתאר את התקלה לפני החיפוש.";
+            DiagnosticResultsItems.ItemsSource = null;
+            return;
+        }
+
+        var matches = _diagnosticService.AnalyzeDescription(description);
+        DiagnosticResultsItems.ItemsSource = matches;
+        DiagnosticStatusText.Text = matches.Count == 0
+            ? "לא נמצאה התאמה מספקת במאגר הנוכחי. אפשר לנסח מחדש, להוסיף פרטים או להשתמש בעתיד במנוע AI אופציונלי."
+            : $"נמצאו {matches.Count} דפוסי תקלה אפשריים. אלה כיווני חקירה בלבד, לא אבחנה מאומתת.";
+    }
 
     private void HiddenNav_Click(object sender, RoutedEventArgs e) => ShowPage(HiddenPage, "הגדרות ויכולות נסתרות");
 
