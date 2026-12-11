@@ -39,16 +39,7 @@ public static partial class ShellExtensionCorrelation
         if (pathMatches.Length > 1)
             return null;
 
-        var fileProductName = Path.GetFileNameWithoutExtension(dllPath);
-        var metadataMatches = products
-            .Where(p => !string.IsNullOrWhiteSpace(p.ProductName) &&
-                        string.Equals(p.ProductName, fileProductName, StringComparison.OrdinalIgnoreCase))
-            .Select(p => p.DisplayName)
-            .Where(name => !string.IsNullOrWhiteSpace(name))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-
-        return metadataMatches.Length == 1 ? metadataMatches[0] : null;
+        return null;
     }
 
     private static string NormalizePath(string path) =>
