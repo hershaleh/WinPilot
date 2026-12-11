@@ -160,8 +160,10 @@ public partial class MainWindow : Window
         {
             if (target.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            else if (target is "services.msc" or "resmon")
+                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
             else
-                ShowThemedDialog("פתיחה לא זמינה", "היעד אינו קיצור הגדרות שניתן לפתוח ישירות. לא בוצעה פקודה.");
+                ShowThemedDialog("פתיחה לא זמינה", "היעד אינו ברשימת הכלים המאושרים לפתיחה. לא בוצעה פקודה.");
         }
         catch (Exception ex)
         {
