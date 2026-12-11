@@ -1,0 +1,47 @@
+using WinPilot.Core.Models;
+
+namespace WinPilot.Core.Services;
+
+/// <summary>
+/// Performs a non-invasive preflight check. It never executes an action or requests elevation.
+/// </summary>
+public sealed class ActionPreflightService
+{
+    public ActionPreflightResult Evaluate(ActionDefinition action, bool isAdministrator)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+
+        if (string.IsNullOrWhiteSpace(action.Id) || string.IsNullOrWhiteSpace(action.Name))
+            return Result(ActionReadiness.InvalidDefinition, "הגדרת הפעולה חסרה מזהה או שם.", false);
+
+        if (action.Availability == ActionAvailability.Unsupported)
+            return Result(ActionReadiness.Unsupported, "הפעולה אינה נתמכת בסביבה הנוכחית.", false);
+
+        if (action.Availability == ActionAvailability.Unavailable)
+            return Result(ActionReadiness.Unavailable, "הפעולה אינה זמינה כרגע.", false);
+
+        if (action.Availability == ActionAvailability.NotImplemented)
+            return Result(ActionReadiness.NotImplemented, "הפעולה עדיין לא מומשה ב-WinPilot; לא ניתן להפעיל אותה.", false);
+
+        if (action.SettingsUri is null ||
+            !action.SettingsUri.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
+            return Result(ActionReadiness.NotImplemented, "לא הוגדר יעד ביצוע מאושר לפעולה. היא מוצגת כפריט מתוכנן בלבד.", false);
+
+        if (action.Availability == ActionAvailability.RequiresAdministrator && !isAdministrator)
+            return Result(ActionReadiness.AdministratorRequired, "הפעולה דורשת הרשאות מנהל. WinPilot לא יבקש הרשאה בשלב הבדיקה.", false, requiresAdministrator: true);
+
+        var needsConfirmation = action.RequiresConfirmation || action.Risk >= ActionRisk.Moderate;
+        if (needsConfirmation)
+            return Result(ActionReadiness.ConfirmationRequired, "נדרשת הצגת פרטי הפעולה ואישור מפורש לפני המשך.", true, requiresConfirmation: true);
+
+        return Result(ActionReadiness.Ready, "הפעולה מוגדרת כפתיחת עמוד הגדרות בלבד; לא צפוי שינוי אוטומטי במערכת.", true);
+
+        ActionPreflightResult Result(
+            ActionReadiness readiness,
+            string message,
+            bool canProceed,
+            bool requiresConfirmation = false,
+            bool requiresAdministrator = false) =>
+            new(action.Id, readiness, message, canProceed, requiresConfirmation, requiresAdministrator);
+    }
+}
