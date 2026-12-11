@@ -158,10 +158,12 @@ public sealed class DiagnosticProbeService
                 Get-CimInstance Win32_StartupCommand | Select-Object -First 30 | ForEach-Object { Add-Evidence 'פריט אתחול' $_.Name $_.Command 'Win32_StartupCommand' 'בינונית' }
             }
             'system.device-errors' {
+                $entities = Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue
                 Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {$_.Status -ne 'OK'} | Select-Object -First 50 | ForEach-Object {
-                    $id=$_.InstanceId
-                    $problem=(Get-CimInstance Win32_PnPEntity -Filter "PNPDeviceID='$($id.Replace('\','\\').Replace("'","''"))'" -ErrorAction SilentlyContinue | Select-Object -First 1).ConfigManagerErrorCode
-                    Add-Evidence 'התקן עם מצב חריג' ([string]$_.Status) "$($_.FriendlyName) · ProblemCode $problem" 'Get-PnpDevice / Win32_PnPEntity' 'גבוהה'
+                    $device = $_
+                    $entity = $entities | Where-Object {$_.PNPDeviceID -eq $device.InstanceId} | Select-Object -First 1
+                    $problem = if($entity){$entity.ConfigManagerErrorCode}else{'לא זמין'}
+                    Add-Evidence 'התקן עם מצב חריג' ([string]$device.Status) "$($device.FriendlyName) · ProblemCode $problem" 'Get-PnpDevice / Win32_PnPEntity' 'גבוהה'
                 }
             }
             'system.search' {
