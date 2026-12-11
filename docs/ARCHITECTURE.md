@@ -85,3 +85,10 @@ The current `ActionPreflightService` evaluates declared availability, whether a 
 
 ## Current milestone
 A Windows Settings-inspired WPF shell, a searchable hidden-capability catalog, and full/deep read-only discovery. CI build validation is enabled; local runtime validation on a Windows desktop is still required.
+
+
+## Diagnostic evidence probes
+
+The diagnostic knowledge catalog currently contains 22 issue families. Each catalog result can invoke an allowlisted read-only PowerShell probe through `DiagnosticProbeService`. Probe IDs are explicitly allowlisted; unknown IDs are rejected. The probes cover Explorer/ APK handlers and event history, memory and process usage, storage, DNS, application crashes, Windows Update services and events, DISM CheckHealth, Bluetooth, audio, printers, cameras, BugCheck/WHEA events, startup performance events, Plug and Play error states, Windows Search, power events, Defender status, activation status, Wi-Fi interface state, application compatibility events, and Firewall profile/rule state.
+
+The user must approve each probe. Probe execution is bounded by a 45-second timeout. Probes are intended to be read-only and do not apply repairs, change services, disable security controls, delete caches, or modify Registry values. Event log messages are truncated before display. The current implementation is an initial probe set and requires validation across Windows editions, permissions, language settings, and hardware configurations. A probe returning no event does not prove that no issue occurred.
