@@ -112,16 +112,16 @@ public sealed class DiscoveryService
         if ($DeepScan) {
             # Read selected configuration and policy locations; do not recursively dump the registry.
             $registryPaths = @(
-                @{ Label='Explorer Advanced'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' },
-                @{ Label='Desktop'; Path='HKCU:\\Control Panel\\Desktop' },
-                @{ Label='Personalization'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' },
-                @{ Label='Accessibility'; Path='HKCU:\\Control Panel\\Accessibility' },
-                @{ Label='System Policy'; Path='HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' },
-                @{ Label='Explorer Policy'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' },
-                @{ Label='Machine Windows Policy'; Path='HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows' },
-                @{ Label='User Windows Policy'; Path='HKCU:\\Software\\Policies\\Microsoft\\Windows' },
-                @{ Label='Machine Run'; Path='HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' },
-                @{ Label='User Run'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' }
+                @{ Label='Explorer Advanced'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' },
+                @{ Label='Desktop'; Path='HKCU:\Control Panel\Desktop' },
+                @{ Label='Personalization'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' },
+                @{ Label='Accessibility'; Path='HKCU:\Control Panel\Accessibility' },
+                @{ Label='System Policy'; Path='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' },
+                @{ Label='Explorer Policy'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' },
+                @{ Label='Machine Windows Policy'; Path='HKLM:\SOFTWARE\Policies\Microsoft\Windows' },
+                @{ Label='User Windows Policy'; Path='HKCU:\Software\Policies\Microsoft\Windows' },
+                @{ Label='Machine Run'; Path='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' },
+                @{ Label='User Run'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' }
             )
             foreach ($entry in $registryPaths) {
                 try {
@@ -141,9 +141,9 @@ public sealed class DiscoveryService
             try {
                 $apps = @()
                 $uninstallPaths = @(
-                    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',
-                    'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',
-                    'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'
+                    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
                 )
                 foreach ($path in $uninstallPaths) {
                     $apps += Get-ItemProperty -Path $path -ErrorAction SilentlyContinue |
