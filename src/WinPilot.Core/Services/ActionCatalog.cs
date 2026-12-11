@@ -32,7 +32,7 @@ public static class ActionCatalog
             "רשת",
             ActionRisk.ReadOnly,
             ActionAvailability.Available,
-            "ms-settings:network"),
+            "ms-settings:network-status"),
         new(
             "system.flush-dns",
             "ניקוי מטמון DNS",
