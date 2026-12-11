@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly FindingActionAdvisor _actionAdvisor = new();
     private readonly ActionPreflightService _preflightService = new();
     private readonly DiagnosticService _diagnosticService = new();
+    private readonly DiagnosticKnowledgeRepository _diagnosticRepository = new();
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -45,21 +46,55 @@ public partial class MainWindow : Window
 
     private void DiagnosticsNav_Click(object sender, RoutedEventArgs e) => ShowPage(DiagnosticPage, "אבחון תקלות");
 
-    private void AnalyzeDiagnostic_Click(object sender, RoutedEventArgs e)
+    private async void AnalyzeDiagnostic_Click(object sender, RoutedEventArgs e)
     {
         var description = DiagnosticDescriptionBox.Text;
         if (string.IsNullOrWhiteSpace(description))
         {
-            DiagnosticStatusText.Text = "יש לתאר את התקלה לפני החיפוש.";
+            DiagnosticStatusText.Text = "יש לתאר את התקלה לפני האבחון.";
             DiagnosticResultsItems.ItemsSource = null;
             return;
         }
 
-        var matches = _diagnosticService.AnalyzeDescription(description);
-        DiagnosticResultsItems.ItemsSource = matches;
-        DiagnosticStatusText.Text = matches.Count == 0
-            ? "לא נמצאה התאמה מספקת במאגר הנוכחי. אפשר לנסח מחדש, להוסיף פרטים או להשתמש בעתיד במנוע AI אופציונלי."
-            : $"נמצאו {matches.Count} דפוסי תקלה אפשריים. אלה כיווני חקירה בלבד, לא אבחנה מאומתת.";
+        try
+        {
+            DiagnosticStatusText.Text = OfflineDiagnosticsCheck.IsChecked == true
+                ? "טוען את מאגר האבחון המקומי..."
+                : "מתחבר ל-GitHub ומוריד את מאגר האבחון העדכני...";
+
+            var snapshot = OfflineDiagnosticsCheck.IsChecked == true
+                ? await _diagnosticRepository.LoadOfflineAsync()
+                : await _diagnosticRepository.DownloadLatestAsync();
+
+            var matches = _diagnosticService.AnalyzeDescription(description, snapshot.Entries);
+            DiagnosticResultsItems.ItemsSource = matches;
+            DiagnosticCatalogVersionText.Text = $"מאגר {snapshot.CatalogVersion} · {snapshot.Entries.Count} תקלות";
+            DiagnosticStatusText.Text = matches.Count == 0
+                ? "לא נמצאה התאמה מספקת במאגר. אפשר לנסח מחדש או להרחיב פרטים."
+                : $"נמצאו {matches.Count} כיווני חקירה במאגר {snapshot.CatalogVersion}. התאמה אינה הוכחה לתקלה.";
+        }
+        catch (Exception ex)
+        {
+            DiagnosticResultsItems.ItemsSource = null;
+            DiagnosticStatusText.Text = OfflineDiagnosticsCheck.IsChecked == true
+                ? $"לא ניתן לטעון מאגר מקומי: {ex.Message}"
+                : $"לא ניתן לטעון את המאגר מ-GitHub. בדוק חיבור לרשת או הורד מראש עותק אופליין. {ex.Message}";
+        }
+    }
+
+    private async void DownloadDiagnosticCatalog_Click(object sender, RoutedEventArgs e)
+    {
+        DiagnosticStatusText.Text = "מוריד את מאגר האבחון מ-GitHub...";
+        try
+        {
+            var snapshot = await _diagnosticRepository.DownloadOfflineCopyAsync();
+            DiagnosticCatalogVersionText.Text = $"נשמר מקומית: {snapshot.CatalogVersion} · {snapshot.Entries.Count} תקלות";
+            DiagnosticStatusText.Text = "המאגר נשמר במחשב. אפשר כעת לאבחן גם ללא חיבור לאינטרנט.";
+        }
+        catch (Exception ex)
+        {
+            DiagnosticStatusText.Text = $"הורדת המאגר נכשלה: {ex.Message}";
+        }
     }
 
     private void HiddenNav_Click(object sender, RoutedEventArgs e) => ShowPage(HiddenPage, "הגדרות ויכולות נסתרות");
