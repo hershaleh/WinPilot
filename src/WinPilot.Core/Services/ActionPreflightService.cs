@@ -20,6 +20,9 @@ public sealed class ActionPreflightService
         if (action.Availability == ActionAvailability.Unavailable)
             return Result(ActionReadiness.Unavailable, "הפעולה אינה זמינה כרגע.", false);
 
+        if (action.Availability == ActionAvailability.Unknown)
+            return Result(ActionReadiness.Unknown, "מצב הזמינות לא נבדק. WinPilot לא יניח שהפעולה בטוחה או נתמכת.", false);
+
         if (action.Availability == ActionAvailability.NotImplemented)
             return Result(ActionReadiness.NotImplemented, "הפעולה עדיין לא מומשה ב-WinPilot; לא ניתן להפעיל אותה.", false);
 
@@ -30,7 +33,7 @@ public sealed class ActionPreflightService
         if (action.Availability == ActionAvailability.RequiresAdministrator && !isAdministrator)
             return Result(ActionReadiness.AdministratorRequired, "הפעולה דורשת הרשאות מנהל. WinPilot לא יבקש הרשאה בשלב הבדיקה.", false, requiresAdministrator: true);
 
-        var needsConfirmation = action.RequiresConfirmation || action.Risk >= ActionRisk.Moderate;
+        var needsConfirmation = action.RequiresConfirmation || action.Risk is ActionRisk.Moderate or ActionRisk.High or ActionRisk.Critical;
         if (needsConfirmation)
             return Result(ActionReadiness.ConfirmationRequired, "נדרשת הצגת פרטי הפעולה ואישור מפורש לפני המשך.", true, requiresConfirmation: true);
 
