@@ -16,6 +16,7 @@ namespace WinPilot.App;
 public partial class MainWindow : Window
 {
     private readonly DiscoveryService _discoveryService = new();
+    private readonly FindingActionAdvisor _actionAdvisor = new();
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -120,6 +121,7 @@ public partial class MainWindow : Window
                 _findings.Add(finding);
 
             _findingsView.Refresh();
+            RefreshSuggestedActions();
             ExportFindingsButton.IsEnabled = _findings.Count > 0;
             ScanStatusText.Text = $"הסריקה הסתיימה. התגלו {_findings.Count} ממצאים. הסריקה לקריאה בלבד ולא שינתה דבר במערכת.";
         }
@@ -134,6 +136,36 @@ public partial class MainWindow : Window
             DeepScanButton.IsEnabled = true;
             ScanButton.Content = "סריקה מלאה";
             DeepScanButton.Content = "סריקה עמוקה";
+        }
+    }
+
+    private void RefreshSuggestions_Click(object sender, RoutedEventArgs e) => RefreshSuggestedActions();
+
+    private void RefreshSuggestedActions()
+    {
+        if (SuggestedActionsItems is null || SuggestionsEmptyText is null)
+            return;
+
+        var suggestions = _actionAdvisor.GetSuggestions(_findings);
+        SuggestedActionsItems.ItemsSource = suggestions;
+        SuggestionsEmptyText.Visibility = suggestions.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OpenSuggestedAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string target } || string.IsNullOrWhiteSpace(target))
+            return;
+
+        try
+        {
+            if (target.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
+                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            else
+                ShowThemedDialog("פתיחה לא זמינה", "היעד אינו קיצור הגדרות שניתן לפתוח ישירות. לא בוצעה פקודה.");
+        }
+        catch (Exception ex)
+        {
+            ShowThemedDialog("לא ניתן לפתוח את ההגדרה", ex.Message);
         }
     }
 
