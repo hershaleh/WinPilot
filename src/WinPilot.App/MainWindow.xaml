@@ -29,19 +29,19 @@
                         <TextBlock Text="ראשי" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="SemiBold" Margin="12,4,0,7"/>
                         <Button x:Name="DashboardNav" Style="{StaticResource NavigationButton}" Content="⌂   לוח הבקרה" Background="#E8F2FC" Click="DashboardNav_Click"/>
                         <Button Style="{StaticResource NavigationButton}" Content="▦   סריקת המחשב" Click="DiscoveryNav_Click"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="◈   ניהול Windows"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="☷   ספריית פעולות"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="⇄   בונה אוטומציות"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="◷   היסטוריית ביצוע"/>
+                        <Button x:Name="WindowsNav" Style="{StaticResource NavigationButton}" Content="◈   ניהול Windows" Click="WindowsNav_Click"/>
+                        <Button x:Name="ActionLibraryNav" Style="{StaticResource NavigationButton}" Content="☷   ספריית פעולות" Click="ShowCatalog_Click"/>
+                        <Button x:Name="AutomationNav" Style="{StaticResource NavigationButton}" Content="⇄   בונה אוטומציות" Click="AutomationNav_Click"/>
+                        <Button x:Name="HistoryNav" Style="{StaticResource NavigationButton}" Content="◷   היסטוריית ביצוע" Click="HistoryNav_Click"/>
                         <TextBlock Text="גילוי וחקירה" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="SemiBold" Margin="12,22,0,7"/>
                         <Button Style="{StaticResource NavigationButton}" Content="◉   הגדרות ויכולות נסתרות" Click="HiddenNav_Click"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="⌘   פקודות מערכת"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="▤   Registry"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="⚙   שירותים ותהליכים"/>
+                        <Button x:Name="CommandsNav" Style="{StaticResource NavigationButton}" Content="⌘   פקודות מערכת" Click="CommandsNav_Click"/>
+                        <Button x:Name="RegistryNav" Style="{StaticResource NavigationButton}" Content="▤   Registry" Click="RegistryNav_Click"/>
+                        <Button x:Name="ServicesNav" Style="{StaticResource NavigationButton}" Content="⚙   שירותים ותהליכים" Click="ServicesNav_Click"/>
                         <TextBlock Text="מתקדם" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="SemiBold" Margin="12,22,0,7"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="◌   ניטור מערכת"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="▣   גיבוי ושחזור"/>
-                        <Button Style="{StaticResource NavigationButton}" Content="⚙   הגדרות WinPilot"/>
+                        <Button x:Name="MonitorNav" Style="{StaticResource NavigationButton}" Content="◌   ניטור מערכת" Click="MonitorNav_Click"/>
+                        <Button x:Name="BackupNav" Style="{StaticResource NavigationButton}" Content="▣   גיבוי ושחזור" Click="BackupNav_Click"/>
+                        <Button x:Name="SettingsNav" Style="{StaticResource NavigationButton}" Content="⚙   הגדרות WinPilot" Click="SettingsNav_Click"/>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
