@@ -21,7 +21,7 @@ foreach ($id in $diagnosticIds) {
     [System.Management.Automation.Language.Parser]::ParseInput($probeScript, [ref]$tokens, [ref]$parseErrors) | Out-Null
     if ($parseErrors.Count -gt 0) {
         $details = $parseErrors | ForEach-Object { "Line $($_.Extent.StartLineNumber): $($_.Message)" }
-        throw ("Diagnostic probe PowerShell syntax failed for $id:" + [Environment]::NewLine + ($details -join [Environment]::NewLine))
+        throw ("Diagnostic probe PowerShell syntax failed for ${id}:" + [Environment]::NewLine + ($details -join [Environment]::NewLine))
     }
 }
 
