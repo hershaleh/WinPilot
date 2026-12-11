@@ -9,20 +9,84 @@ public sealed record HiddenCapability(
     string CommandOrUri,
     string Support,
     string Risk,
-    bool RequiresAdministrator = false);
+    bool RequiresAdministrator = false)
+{
+    public bool CanOpen =>
+        CommandOrUri.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase) ||
+        CommandOrUri.StartsWith("shell:", StringComparison.OrdinalIgnoreCase);
+}
 
 public static class HiddenCapabilityCatalog
 {
     public static IReadOnlyList<HiddenCapability> All { get; } =
     [
-        new("hidden.display.settings", "פתיחת הגדרות תצוגה", "פתיחת עמוד התצוגה ישירות, בלי לנווט בתפריטים.", "קיצורי מערכת", "Settings URI", "ms-settings:display", "Windows 10/11", "נמוכה"),
-        new("hidden.startup.settings", "ניהול אפליקציות אתחול", "מעבר ישיר לעמוד אפליקציות האתחול.", "קיצורי מערכת", "Settings URI", "ms-settings:startupapps", "Windows 11; בחלק מגרסאות Windows 10", "נמוכה"),
-        new("hidden.sound.settings", "הגדרות שמע", "פתיחת עמוד הגדרות הקול.", "קיצורי מערכת", "Settings URI", "ms-settings:sound", "Windows 10/11", "נמוכה"),
-        new("hidden.apps.features", "תכונות Windows", "פתיחת ניהול רכיבים ותכונות אופציונליות.", "קיצורי מערכת", "Settings URI", "ms-settings:optionalfeatures", "Windows 10/11", "נמוכה"),
-        new("hidden.godmode", "תיקיית כל המשימות (God Mode)", "יצירת תיקייה שמרכזת קישורי משימות מערכת זמינים.", "תפריטים מיוחדים", "Shell folder", "GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}", "Windows Vista ומעלה; התוכן משתנה לפי מערכת", "נמוכה"),
-        new("hidden.powercfg.report", "דוח אבחון אנרגיה", "הפקת דוח אבחון של בעיות יעילות וצריכת חשמל.", "פקודות מערכת", "PowerCfg", "powercfg /energy", "Windows 10/11", "נמוכה"),
-        new("hidden.systeminfo", "דוח מידע מערכת", "הצגת מידע מפורט על מערכת ההפעלה והחומרה.", "פקודות מערכת", "System command", "systeminfo", "Windows 10/11", "נמוכה"),
-        new("hidden.accessibility.keyboard", "קיצורי מקלדת לנגישות", "הגדרות Sticky Keys, Filter Keys ו-Toggle Keys וקיצורי ההפעלה שלהן.", "Accessibility", "Windows accessibility settings", "ms-settings:easeofaccess-keyboard", "Windows 10/11; שמות העמודים עשויים להשתנות", "נמוכה"),
-        new("hidden.dev.features", "הגדרות למפתחים", "פתיחת אפשרויות מפתחים, כולל הגדרות התקנה וניפוי שגיאות.", "קיצורי מערכת", "Settings URI", "ms-settings:developers", "Windows 10/11", "בינונית")
+        // Direct Windows Settings pages
+        new("settings.display", "הגדרות תצוגה", "פתיחת עמוד התצוגה ישירות.", "קיצורי הגדרות", "Settings URI", "ms-settings:display", "Windows 10/11", "נמוכה"),
+        new("settings.nightlight", "תאורת לילה", "פתיחת הגדרות תאורת לילה.", "קיצורי הגדרות", "Settings URI", "ms-settings:nightlight", "Windows 10/11", "נמוכה"),
+        new("settings.graphics", "הגדרות גרפיקה", "ניהול העדפות גרפיקה לאפליקציות.", "קיצורי הגדרות", "Settings URI", "ms-settings:display-advancedgraphics", "Windows 10/11; תלוי גרסה", "נמוכה"),
+        new("settings.sound", "הגדרות שמע", "פתיחת עמוד הקול והתקני השמע.", "קיצורי הגדרות", "Settings URI", "ms-settings:sound", "Windows 10/11", "נמוכה"),
+        new("settings.bluetooth", "Bluetooth והתקנים", "פתיחת ניהול התקני Bluetooth.", "קיצורי הגדרות", "Settings URI", "ms-settings:bluetooth", "Windows 10/11", "נמוכה"),
+        new("settings.startup", "אפליקציות אתחול", "ניהול אפליקציות שפועלות בעת הכניסה ל-Windows.", "קיצורי הגדרות", "Settings URI", "ms-settings:startupapps", "Windows 11; בחלק מגרסאות Windows 10", "נמוכה"),
+        new("settings.optionalfeatures", "תכונות Windows", "פתיחת ניהול תכונות אופציונליות.", "קיצורי הגדרות", "Settings URI", "ms-settings:optionalfeatures", "Windows 10/11", "נמוכה"),
+        new("settings.developers", "הגדרות למפתחים", "פתיחת אפשרויות מפתחים וניפוי שגיאות.", "קיצורי הגדרות", "Settings URI", "ms-settings:developers", "Windows 10/11; האפשרויות משתנות", "בינונית"),
+        new("settings.storage", "אחסון", "פתיחת ניהול שטח האחסון.", "קיצורי הגדרות", "Settings URI", "ms-settings:storagesense", "Windows 10/11", "נמוכה"),
+        new("settings.clipboard", "לוח העתקה", "פתיחת הגדרות היסטוריית הלוח וסנכרון.", "קיצורי הגדרות", "Settings URI", "ms-settings:clipboard", "Windows 10/11", "נמוכה"),
+        new("settings.notifications", "התראות", "פתיחת הגדרות ההתראות.", "קיצורי הגדרות", "Settings URI", "ms-settings:notifications", "Windows 10/11", "נמוכה"),
+        new("settings.focus", "מצב נא לא להפריע", "פתיחת הגדרות Focus ותקופות שקט.", "קיצורי הגדרות", "Settings URI", "ms-settings:quiethours", "תלוי גרסת Windows", "נמוכה"),
+        new("settings.accessibility", "נגישות", "פתיחת מרכז הגדרות הנגישות.", "נגישות", "Settings URI", "ms-settings:easeofaccess", "Windows 10/11", "נמוכה"),
+        new("settings.accessibility.keyboard", "נגישות – מקלדת", "Sticky Keys, Filter Keys, Toggle Keys וקיצורי מקלדת.", "נגישות", "Settings URI", "ms-settings:easeofaccess-keyboard", "Windows 10/11", "נמוכה"),
+        new("settings.accessibility.mouse", "נגישות – עכבר", "הגדרות Mouse Keys ומצביע העכבר.", "נגישות", "Settings URI", "ms-settings:easeofaccess-mouse", "Windows 10/11", "נמוכה"),
+        new("settings.accessibility.magnifier", "זכוכית מגדלת", "הגדרות Magnifier.", "נגישות", "Settings URI", "ms-settings:easeofaccess-magnifier", "Windows 10/11", "נמוכה"),
+        new("settings.accessibility.narrator", "Narrator", "הגדרות קורא המסך המובנה.", "נגישות", "Settings URI", "ms-settings:easeofaccess-narrator", "Windows 10/11", "נמוכה"),
+        new("settings.privacy", "פרטיות", "פתיחת הגדרות הפרטיות והרשאות האפליקציות.", "קיצורי הגדרות", "Settings URI", "ms-settings:privacy", "Windows 10/11; תתי-העמודים משתנים", "נמוכה"),
+        new("settings.network", "רשת ואינטרנט", "פתיחת הגדרות הרשת.", "קיצורי הגדרות", "Settings URI", "ms-settings:network", "Windows 10/11", "נמוכה"),
+        new("settings.windowsupdate", "Windows Update", "פתיחת הגדרות העדכונים.", "קיצורי הגדרות", "Settings URI", "ms-settings:windowsupdate", "Windows 10/11", "נמוכה"),
+
+        // Shell namespace shortcuts
+        new("shell.startup", "תיקיית אתחול אישית", "פתיחת תיקיית קיצורי האתחול של המשתמש הנוכחי.", "תיקיות מערכת", "Shell namespace", "shell:startup", "Windows 10/11", "נמוכה"),
+        new("shell.commonstartup", "תיקיית אתחול לכל המשתמשים", "פתיחת תיקיית האתחול המשותפת.", "תיקיות מערכת", "Shell namespace", "shell:common startup", "Windows 10/11; הרשאות עשויות להידרש", "נמוכה"),
+        new("shell.appsfolder", "כל האפליקציות", "פתיחת תצוגת האפליקציות הרשומות ב-Shell.", "תיקיות מערכת", "Shell namespace", "shell:appsfolder", "Windows 10/11", "נמוכה"),
+        new("shell.sendto", "תפריט שלח אל", "פתיחת תיקיית SendTo שמרחיבה את תפריט ההקשר.", "תיקיות מערכת", "Shell namespace", "shell:sendto", "Windows 10/11", "נמוכה"),
+        new("shell.recent", "פריטים אחרונים", "פתיחת תיקיית הקבצים האחרונים.", "תיקיות מערכת", "Shell namespace", "shell:recent", "Windows 10/11", "נמוכה"),
+        new("shell.fonts", "גופנים", "פתיחת תיקיית הגופנים.", "תיקיות מערכת", "Shell namespace", "shell:fonts", "Windows 10/11", "נמוכה"),
+        new("shell.downloads", "הורדות", "פתיחת תיקיית ההורדות של המשתמש.", "תיקיות מערכת", "Shell namespace", "shell:downloads", "Windows 10/11", "נמוכה"),
+        new("shell.recyclebin", "סל המחזור", "פתיחת סל המחזור.", "תיקיות מערכת", "Shell namespace", "shell:RecycleBinFolder", "Windows 10/11", "נמוכה"),
+
+        // Built-in tools and console commands
+        new("tool.systeminfo", "מידע מערכת", "דוח טקסטואלי על מערכת ההפעלה והחומרה.", "כלי מערכת", "CMD", "systeminfo", "Windows 10/11", "נמוכה"),
+        new("tool.msinfo32", "מידע מערכת מתקדם", "פתיחת System Information עם פרטי חומרה, רכיבים וסביבת תוכנה.", "כלי מערכת", "System utility", "msinfo32", "Windows 10/11", "נמוכה"),
+        new("tool.dxdiag", "אבחון DirectX", "פתיחת כלי האבחון של DirectX והתקני התצוגה והשמע.", "כלי מערכת", "System utility", "dxdiag", "Windows 10/11", "נמוכה"),
+        new("tool.resmon", "צג משאבים", "ניטור מפורט של CPU, זיכרון, דיסק ורשת.", "כלי מערכת", "System utility", "resmon", "Windows 10/11", "נמוכה"),
+        new("tool.perfmon", "צג ביצועים", "פתיחת כלי ניטור הביצועים והיסטוריית האמינות.", "כלי מערכת", "System utility", "perfmon /rel", "Windows 10/11", "נמוכה"),
+        new("tool.services", "מסוף שירותים", "פתיחת מסוף ניהול השירותים.", "כלי מערכת", "MMC snap-in", "services.msc", "Windows 10/11", "נמוכה"),
+        new("tool.taskschd", "מתזמן המשימות", "פתיחת Task Scheduler לניהול טריגרים ומשימות.", "כלי מערכת", "MMC snap-in", "taskschd.msc", "Windows 10/11", "נמוכה"),
+        new("tool.eventvwr", "מציג האירועים", "פתיחת יומני Windows לאבחון תקלות.", "כלי מערכת", "MMC snap-in", "eventvwr.msc", "Windows 10/11", "נמוכה"),
+        new("tool.devmgmt", "מנהל ההתקנים", "פתיחת Device Manager.", "כלי מערכת", "MMC snap-in", "devmgmt.msc", "Windows 10/11", "נמוכה"),
+        new("tool.diskmgmt", "ניהול דיסקים", "פתיחת Disk Management. שינוי מחיצות עלול לגרום לאובדן נתונים.", "כלי מערכת", "MMC snap-in", "diskmgmt.msc", "Windows 10/11", "בינונית"),
+        new("tool.firewall", "חומת האש המתקדמת", "פתיחת Windows Defender Firewall with Advanced Security.", "כלי מערכת", "MMC snap-in", "wf.msc", "Windows 10/11", "בינונית"),
+        new("tool.gpedit", "עורך המדיניות הקבוצתית", "פתיחת Local Group Policy Editor אם זמין במהדורה.", "כלי מערכת", "MMC snap-in", "gpedit.msc", "בעיקר Pro, Enterprise ו-Education", "בינונית"),
+        new("tool.optionalfeatures", "הפעלת תכונות Windows", "פתיחת חלונית התכונות הישנה של Windows.", "כלי מערכת", "Control Panel", "optionalfeatures.exe", "Windows 10/11", "בינונית"),
+        new("tool.powercfg.energy", "דוח יעילות אנרגיה", "יצירת דוח אבחון powercfg בתיקייה הנוכחית של המסוף.", "פקודות מערכת", "PowerCfg", "powercfg /energy", "Windows 10/11; מומלץ להריץ במסוף מנהל", "נמוכה"),
+        new("tool.powercfg.battery", "דוח סוללה", "יצירת דוח Battery Report במחשבים עם סוללה.", "פקודות מערכת", "PowerCfg", "powercfg /batteryreport", "מחשבים ניידים עם סוללה", "נמוכה"),
+        new("tool.getcomputerinfo", "מידע מערכת ב-PowerShell", "איסוף פרטי Windows, BIOS, זיכרון ותצורת מערכת.", "פקודות מערכת", "PowerShell", "Get-ComputerInfo", "Windows PowerShell 5.1 ומעלה", "נמוכה"),
+        new("tool.getpnpdevice", "רשימת התקנים", "הצגת התקני Plug and Play ומצבם.", "פקודות מערכת", "PowerShell", "Get-PnpDevice", "Windows 10/11; מודול PnpDevice", "נמוכה"),
+        new("tool.getnetadapter", "מתאמי רשת", "הצגת מתאמי הרשת, מצבם ומהירות הקישור.", "פקודות מערכת", "PowerShell", "Get-NetAdapter", "Windows 10/11; מודול NetAdapter", "נמוכה"),
+        new("tool.getwindowsoptionalfeature", "תכונות Windows מותקנות", "הצגת תכונות Windows אופציונליות ומצבן.", "פקודות מערכת", "PowerShell DISM", "Get-WindowsOptionalFeature -Online", "Windows 10/11; עשוי לדרוש הרשאות", "נמוכה"),
+        new("tool.vivetool.query", "בדיקת Feature IDs", "הצגת תצורת מזהי התכונות בכלי ViVeTool, אם מותקן.", "תכונות ניסיוניות", "ViVeTool", "vivetool /query", "דורש ViVeTool; קריאה בלבד", "נמוכה"),
+
+        // Accessibility keyboard shortcuts
+        new("access.narrator", "הפעלת Narrator", "קיצור מקלדת להפעלה או כיבוי של קורא המסך.", "קיצורי נגישות", "Keyboard shortcut", "Win + Ctrl + Enter", "Windows 10/11", "נמוכה"),
+        new("access.magnifier", "הפעלת זכוכית מגדלת", "פתיחה והגדלה באמצעות Magnifier.", "קיצורי נגישות", "Keyboard shortcut", "Win + Plus (+)", "Windows 10/11", "נמוכה"),
+        new("access.sticky", "הפעלת Sticky Keys", "לחיצה חמש פעמים על Shift פותחת את אפשרות Sticky Keys; ניתן לבטל את קיצור ההפעלה בהגדרות.", "קיצורי נגישות", "Keyboard shortcut", "Shift × 5", "Windows 10/11; תלוי בהגדרות הנגישות", "נמוכה"),
+        new("access.filter", "הפעלת Filter Keys", "החזקה של Shift הימני למשך כשמונה שניות מפעילה את מסנן המקשים אם הקיצור מופעל.", "קיצורי נגישות", "Keyboard shortcut", "Right Shift · 8 seconds", "Windows 10/11; תלוי בהגדרות הנגישות", "נמוכה"),
+        new("access.highcontrast", "ניגודיות גבוהה", "קיצור לפתיחת או החלפת ערכת ניגודיות גבוהה.", "קיצורי נגישות", "Keyboard shortcut", "Left Alt + Left Shift + Print Screen", "Windows 10/11; תלוי בהגדרות", "נמוכה"),
+
+        // Special system folders and advanced features
+        new("hidden.godmode", "תיקיית כל המשימות (God Mode)", "תיקייה מיוחדת שמרכזת קישורי משימות לוח הבקרה הזמינים במחשב.", "תפריטים מיוחדים", "Shell CLSID", "GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}", "Windows Vista ומעלה; התוכן משתנה לפי מערכת", "נמוכה"),
+        new("hidden.controlpanel", "לוח הבקרה הקלאסי", "פתיחת Control Panel גם כאשר חלק מהאפשרויות עברו לאפליקציית Settings.", "תפריטים מיוחדים", "System command", "control.exe", "Windows 10/11", "נמוכה"),
+        new("hidden.cleanmgr", "ניקוי דיסק הקלאסי", "פתיחת Disk Cleanup במערכות שבהן הכלי עדיין זמין.", "כלי מערכת", "System utility", "cleanmgr.exe", "Windows 10/11; זמינות משתנה", "נמוכה"),
+        new("hidden.registry.run", "מיקומי הפעלה אוטומטית ב-Registry", "מיקומי Run ו-RunOnce שבהם תוכנות עשויות להירשם להפעלה בכניסה למערכת.", "Registry", "Registry locations", "HKCU/HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "Windows 10/11", "בינונית"),
+        new("hidden.accessibility.registry", "הגדרות נגישות ב-Registry", "ערכי תצורה של Sticky Keys, Filter Keys, Toggle Keys ו-Mouse Keys.", "Registry", "Registry locations", "HKCU\\Control Panel\\Accessibility", "Windows 10/11; הערכים תלויים בפרופיל", "בינונית"),
+        new("hidden.policy.registry", "מדיניות Windows ב-Registry", "מיקומי מדיניות משתמש ומחשב שמנהלים התנהגות של רכיבי Windows.", "Registry", "Policy Registry", "HKLM/HKCU\\Software\\Policies\\Microsoft\\Windows", "Windows 10/11; חלק מהמדיניות תלוי במהדורה", "גבוהה")
     ];
 }
