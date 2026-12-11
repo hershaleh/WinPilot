@@ -41,7 +41,7 @@ public sealed class ActionPreflightService
 
         var needsConfirmation = action.RequiresConfirmation || action.Risk is ActionRisk.Moderate or ActionRisk.High or ActionRisk.Critical;
         if (needsConfirmation)
-            return Result(ActionReadiness.ConfirmationRequired, "נדרשת הצגת פרטי הפעולה ואישור מפורש לפני המשך.", true, requiresConfirmation: true);
+            return Result(ActionReadiness.ConfirmationRequired, "נדרשת הצגת פרטי הפעולה ואישור מפורש לפני המשך.", false, requiresConfirmation: true);
 
         return Result(ActionReadiness.Ready, "הפעולה מוגדרת כפתיחת עמוד הגדרות בלבד; לא צפוי שינוי אוטומטי במערכת.", true);
 
