@@ -1,0 +1,111 @@
+<Window x:Class="WinPilot.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinPilot" Height="820" Width="1320"
+        MinHeight="680" MinWidth="1050"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBrush}"
+        FlowDirection="RightToLeft"
+        FontFamily="Segoe UI">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#141F30" Padding="18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,8,0,28">
+                    <TextBlock Text="WinPilot" Foreground="White" FontSize="25" FontWeight="Bold"/>
+                    <TextBlock Text="מרכז שליטה ל-Windows" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="ראשי" Foreground="#71839B" FontSize="11" FontWeight="SemiBold" Margin="8,0,0,10"/>
+                    <Button Content="  ◈   לוח בקרה" HorizontalContentAlignment="Right" Background="#29415F" Margin="0,0,0,6"/>
+                    <Button Content="  ⚙   ניהול Windows" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  ⌘   ספריית פעולות" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  ▤   יוצר קיצורים וקבצים" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  ⇄   בונה אוטומציות" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  ◷   היסטוריית ביצוע" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <TextBlock Text="מתקדם" Foreground="#71839B" FontSize="11" FontWeight="SemiBold" Margin="8,24,0,10"/>
+                    <Button Content="  ◉   ניטור מערכת" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  ▦   Registry" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                    <Button Content="  ⚒   כלי מערכת" HorizontalContentAlignment="Right" Background="Transparent" Margin="0,0,0,6"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="גרסה 0.1.0 · אבטיפוס" Foreground="#71839B" FontSize="11" Margin="8,20,0,4"/>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="34,28,34,36">
+                <DockPanel Margin="0,0,0,24">
+                    <StackPanel>
+                        <TextBlock Text="לוח הבקרה" Foreground="White" FontSize="27" FontWeight="Bold"/>
+                        <TextBlock Text="כלי השליטה והאוטומציה שלך ל-Windows" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Left" Background="#1D3048" CornerRadius="9" Padding="12,8" VerticalAlignment="Center">
+                        <TextBlock Text="●  מצב מקומי" Foreground="#83D6AD" FontSize="12"/>
+                    </Border>
+                </DockPanel>
+
+                <Border Background="#1B2B41" CornerRadius="16" Padding="22" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="ברוך הבא ל-WinPilot" Foreground="White" FontSize="21" FontWeight="SemiBold"/>
+                            <TextBlock Text="מרכז שליטה אחד להגדרות, פעולות ואוטומציות של Windows." Foreground="#B7C6D9" Margin="0,8,0,16"/>
+                            <TextBlock Text="הפרויקט הוקם. מנוע הפעולות והמודולים יתחברו בהדרגה." Foreground="#8FA4BD" FontSize="12"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="✦" FontSize="54" Foreground="#62A8FF" VerticalAlignment="Center" Margin="24,0,8,0"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="פעולות מהירות" Foreground="White" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                <UniformGrid Columns="2" Rows="2" Margin="0,0,0,24">
+                    <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="16" Margin="0,0,8,8">
+                        <StackPanel>
+                            <TextBlock Text="תצוגה" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="פתיחת הגדרות המסך והבהירות" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,14"/>
+                            <Button Content="פתח הגדרות" HorizontalAlignment="Right" Click="RunAction_Click" Tag="settings.display"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="16" Margin="8,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Bluetooth" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="ניהול התקנים וחיבורי Bluetooth" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,14"/>
+                            <Button Content="פתח הגדרות" HorizontalAlignment="Right" Click="RunAction_Click" Tag="settings.bluetooth"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="16" Margin="0,8,8,0">
+                        <StackPanel>
+                            <TextBlock Text="רשת ואינטרנט" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="גישה מהירה להגדרות תקשורת" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,14"/>
+                            <Button Content="פתח הגדרות" HorizontalAlignment="Right" Click="RunAction_Click" Tag="settings.network"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="16" Margin="8,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="ספריית פעולות" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="הפעולות המובנות שיתווספו למאגר" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,14"/>
+                            <Button Content="הצג פעולות" HorizontalAlignment="Right" Click="ShowCatalog_Click"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <TextBlock Text="סטטוס פיתוח" Foreground="White" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="✓  מבנה פתרון ופרויקטים" Foreground="#8BD8B1" Margin="0,3"/>
+                        <TextBlock Text="✓  מודל אחיד להגדרת פעולות" Foreground="#8BD8B1" Margin="0,3"/>
+                        <TextBlock Text="✓  פתיחת עמודי הגדרות Windows" Foreground="#8BD8B1" Margin="0,3"/>
+                        <TextBlock Text="○  מנוע ביצוע, הרשאות ואימות תוצאות" Foreground="#B7C6D9" Margin="0,3"/>
+                        <TextBlock Text="○  יצירת קובצי WPA וייצוא עצמאי" Foreground="#B7C6D9" Margin="0,3"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
