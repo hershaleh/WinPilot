@@ -10,5 +10,5 @@ public sealed record SuggestedAction(
 {
     public bool CanOpen =>
         Target.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase) ||
-        Target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase);
+        Target is "services.msc" or "resmon";
 }
