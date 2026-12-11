@@ -161,19 +161,28 @@ public sealed class DiscoveryService
                 @{ Label='Machine Run'; Path='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' },
                 @{ Label='User Run'; Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' }
             )
-            foreach ($entry in $registryPaths) {
+            function Add-RegistryKeyFindings([string]$path, [string]$label) {
                 try {
-                    if (Test-Path -LiteralPath $entry.Path) {
-                        $key = Get-Item -LiteralPath $entry.Path -ErrorAction Stop
-                        foreach ($valueName in $key.GetValueNames()) {
-                            $value = $key.GetValue($valueName, $null, 'DoNotExpandEnvironmentNames')
-                            if ($null -ne $value) {
-                                $displayValue = if ($value -is [array]) { $value -join ', ' } else { [string]$value }
-                                Add-Finding 'Registry ומדיניות' "$($entry.Label) · $valueName" $displayValue 'Registry' 'בינונית' $entry.Path
+                    if (-not (Test-Path -LiteralPath $path)) { return }
+                    $keysToRead = @((Get-Item -LiteralPath $path -ErrorAction Stop))
+                    $keysToRead += @(Get-ChildItem -LiteralPath $path -ErrorAction SilentlyContinue | Select-Object -First 60)
+                    foreach ($registryKey in $keysToRead) {
+                        try {
+                            $key = Get-Item -LiteralPath $registryKey.PSPath -ErrorAction Stop
+                            foreach ($valueName in $key.GetValueNames()) {
+                                $value = $key.GetValue($valueName, $null, 'DoNotExpandEnvironmentNames')
+                                if ($null -ne $value) {
+                                    $displayValue = if ($value -is [byte[]]) { [BitConverter]::ToString($value) } elseif ($value -is [array]) { $value -join ', ' } else { [string]$value }
+                                    $keyLabel = if ($key.Name -eq $path) { $label } else { $label + ' · ' + $key.PSChildName }
+                                    Add-Finding 'Registry ומדיניות' "$keyLabel · $valueName" $displayValue 'Registry' 'בינונית' $key.Name
+                                }
                             }
-                        }
+                        } catch {}
                     }
                 } catch {}
+            }
+            foreach ($entry in $registryPaths) {
+                Add-RegistryKeyFindings $entry.Path $entry.Label
             }
 
             try {
