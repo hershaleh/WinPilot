@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private readonly ActionPreflightService _preflightService = new();
     private readonly DiagnosticService _diagnosticService = new();
     private readonly DiagnosticKnowledgeRepository _diagnosticRepository = new();
+    private readonly DiagnosticProbeService _diagnosticProbeService = new();
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -79,6 +80,32 @@ public partial class MainWindow : Window
             DiagnosticStatusText.Text = OfflineDiagnosticsCheck.IsChecked == true
                 ? $"לא ניתן לטעון מאגר מקומי: {ex.Message}"
                 : $"לא ניתן לטעון את המאגר מ-GitHub. בדוק חיבור לרשת או הורד מראש עותק אופליין. {ex.Message}";
+        }
+    }
+
+    private async void RunDiagnosticProbe_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string diagnosticId } ||
+            string.IsNullOrWhiteSpace(diagnosticId))
+            return;
+
+        if (MessageBox.Show(this,
+            "WinPilot יאסוף מידע אבחוני לקריאה בלבד, כגון אירועי Windows, רכיבי Shell ונתוני מערכת. לא יבוצעו שינויים במחשב. להמשיך?",
+            "אישור איסוף ראיות", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+            return;
+
+        DiagnosticEvidenceStatusText.Text = "מריץ בדיקות ממוקדות... ייתכן שיידרשו מספר שניות.";
+        DiagnosticEvidenceItems.ItemsSource = null;
+        try
+        {
+            var report = await _diagnosticProbeService.RunAsync(diagnosticId);
+            DiagnosticEvidenceItems.ItemsSource = report.Evidence;
+            DiagnosticEvidenceStatusText.Text =
+                $"נאספו {report.Evidence.Count} פריטי מידע · {report.CollectedAt.ToLocalTime():g}. הממצאים הם ראיות לבדיקה, לא הוכחה אוטומטית לגורם התקלה.";
+        }
+        catch (Exception ex)
+        {
+            DiagnosticEvidenceStatusText.Text = $"הבדיקה לא הושלמה: {ex.Message}";
         }
     }
 
