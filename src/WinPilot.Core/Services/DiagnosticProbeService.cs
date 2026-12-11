@@ -120,8 +120,9 @@ public sealed class DiagnosticProbeService
                 Add-Evidence 'גרסת Windows' "$($os.Caption) · Build $($os.BuildNumber)" $os.Version 'Win32_OperatingSystem' 'גבוהה'
             }
             'windows.system-file-corruption' {
-                $dism=Start-Process -FilePath 'dism.exe' -ArgumentList '/Online','/Cleanup-Image','/CheckHealth' -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput ([IO.Path]::GetTempFileName()) -RedirectStandardError ([IO.Path]::GetTempFileName())
-                Add-Evidence 'DISM CheckHealth' ("Exit code $($dism.ExitCode)") 'בדיקת מצב רכיבי Windows בלבד; לא בוצע תיקון.' 'DISM' 'בינונית'
+                $dismOutput = (& dism.exe /Online /Cleanup-Image /CheckHealth 2>&1 | Out-String).Trim()
+                if($dismOutput.Length -gt 1200){$dismOutput=$dismOutput.Substring(0,1200)}
+                Add-Evidence 'DISM CheckHealth' 'הושלם' $dismOutput 'DISM' 'בינונית'
                 $sfc=Get-Command sfc.exe -ErrorAction SilentlyContinue
                 Add-Evidence 'System File Checker' $(if($sfc){'זמין'}else{'לא נמצא'}) 'זוהה כלי SFC. לא בוצעה סריקת תיקון.' 'sfc.exe' 'גבוהה'
             }
