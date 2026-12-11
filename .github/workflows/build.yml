@@ -19,6 +19,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Validate discovery PowerShell syntax
+        shell: pwsh
+        run: ./tools/Test-DiscoveryScript.ps1
+
       - name: Restore
         run: dotnet restore .\WinPilot.sln
 
