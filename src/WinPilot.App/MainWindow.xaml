@@ -118,7 +118,8 @@
                                     </StackPanel>
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                                         <Button x:Name="ScanButton" Style="{StaticResource PrimaryButton}" Content="סריקה מלאה" Click="ScanButton_Click" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <Button x:Name="DeepScanButton" Content="סריקה עמוקה" Click="DeepScanButton_Click" VerticalAlignment="Center"/>
+                                        <Button x:Name="DeepScanButton" Content="סריקה עמוקה" Click="DeepScanButton_Click" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Button x:Name="ExportFindingsButton" Content="ייצוא JSON" Click="ExportFindings_Click" VerticalAlignment="Center" IsEnabled="False"/>
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
