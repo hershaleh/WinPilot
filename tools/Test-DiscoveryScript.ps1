@@ -27,3 +27,21 @@ if ($parseErrors.Count -gt 0) {
 }
 
 Write-Host "Discovery PowerShell syntax: OK"
+
+# Execute the read-only deep scan on the Windows runner and validate its JSON contract.
+try {
+    $runtimeOutput = Invoke-Expression $discoveryScript
+    if ($runtimeOutput -isnot [string] -or [string]::IsNullOrWhiteSpace($runtimeOutput)) {
+        throw "Discovery script did not return a JSON document."
+    }
+
+    $runtimeFindings = ConvertFrom-Json -InputObject $runtimeOutput -ErrorAction Stop
+    if ($null -eq $runtimeFindings) {
+        throw "Discovery script returned null instead of a findings array."
+    }
+
+    Write-Host ("Discovery runtime: OK ({0} findings)" -f @($runtimeFindings).Count)
+}
+catch {
+    throw ("Discovery runtime validation failed: " + $_.Exception.Message)
+}
