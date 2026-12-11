@@ -47,6 +47,8 @@ Catalog entries are informational until applicability and safety checks exist. O
 
 Future entries should include supported Windows versions, discovery source, documentation, risk, privilege requirements, execution method, verification, and rollback strategy where applicable.
 
+Discovery results can produce read-only navigation suggestions. Suggestions are advisory and must not be treated as proof of a fault or as authorization to change system state.
+
 ## Action model
 Every built-in or imported action must declare:
 - Stable ID, name, description and category.
@@ -56,6 +58,8 @@ Every built-in or imported action must declare:
 - Verification strategy.
 - Undo/rollback strategy when possible.
 - Export support and portability requirements.
+
+The current `ActionPreflightService` evaluates declared availability, whether a supported Settings URI exists, and whether confirmation or administrator privileges would be required. It is a gate for future execution, not an executor. Planned actions are explicitly marked `NotImplemented` and cannot pass preflight.
 
 ## Execution safety
 - Imported action packages are never executed automatically.
