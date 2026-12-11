@@ -175,7 +175,7 @@
                     <Grid x:Name="DiagnosticPage" Visibility="Collapsed">
                         <StackPanel>
                             <TextBlock Text="אבחון תקלות" FontSize="29" FontWeight="SemiBold"/>
-                            <TextBlock Text="תאר את התקלה במילים שלך. WinPilot יחפש דפוסים מוכרים במאגר מקומי, ללא AI וללא שליחת מידע לאינטרנט." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,20" TextWrapping="Wrap"/>
+                            <TextBlock Text="תאר את התקלה במילים שלך. WinPilot יוריד את מאגר הידע העדכני מ-GitHub, או ישתמש בעותק מקומי אם בחרת במצב אופליין." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,20" TextWrapping="Wrap"/>
                             <Border Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,0,14">
                                 <StackPanel>
                                     <TextBlock Text="מה הבעיה במחשב?" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
