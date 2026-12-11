@@ -1,38 +1,111 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.11.1",
-  "updatedUtc": "2026-12-11T00:00:00Z",
+  "catalogVersion": "2026.12.11.2",
+  "updatedUtc": "2026-12-11T12:40:00Z",
   "entries": [
     {
       "id": "explorer.apk-icons",
       "title": "אייקונים או תצוגה מקדימה של קובצי APK אינם מופיעים",
       "category": "סייר הקבצים",
       "description": "ייתכן שרכיב שיוך הקבצים, מטמון האייקונים או הרחבת Shell שאחראית להצגת APK אינה פועלת כראוי.",
-      "symptoms": ["אייקונים לא מופיעים", "סמלים חסרים", "קבצים מוצגים כאייקון ריק", "תצוגה מקדימה לא עובדת"],
-      "keywords": ["apk", "android package", "אייקון", "אייקונים", "סמל", "סמלים", "thumbnail", "icon", "תמונה מקדימה", "סייר", "explorer", "סיומת קובץ"],
-      "suggestedChecks": ["בדיקת שיוך הסיומת APK", "איתור Icon Handler ו-Thumbnail Handler הרשומים עבור סוג הקובץ", "בדיקת הרחבות Shell של תוכנות צד שלישי", "בדיקת מטמון אייקונים ותמונות ממוזערות", "בדיקת אירועי Explorer בזמן הופעת התקלה"],
+      "symptoms": [
+        "אייקונים לא מופיעים",
+        "סמלים חסרים",
+        "קבצים מוצגים כאייקון ריק",
+        "תצוגה מקדימה לא עובדת"
+      ],
+      "keywords": [
+        "apk",
+        "android package",
+        "אייקון",
+        "אייקונים",
+        "סמל",
+        "סמלים",
+        "thumbnail",
+        "icon",
+        "תמונה מקדימה",
+        "סייר",
+        "explorer",
+        "סיומת קובץ"
+      ],
+      "suggestedChecks": [
+        "בדיקת שיוך הסיומת APK",
+        "איתור Icon Handler ו-Thumbnail Handler הרשומים עבור סוג הקובץ",
+        "בדיקת הרחבות Shell של תוכנות צד שלישי",
+        "בדיקת מטמון אייקונים ותמונות ממוזערות",
+        "בדיקת אירועי Explorer בזמן הופעת התקלה"
+      ],
       "evidenceNote": "נדרש לאמת איזה רכיב מספק את האייקונים והאם קיימת התנגשות; אין להסיק אשמה מעצם התקנת תוכנה.",
-      "sources": ["https://learn.microsoft.com/en-us/windows/win32/shell/shell-exts", "https://learn.microsoft.com/en-us/windows/win32/shell/handlers"]
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/win32/shell/shell-exts",
+        "https://learn.microsoft.com/en-us/windows/win32/shell/handlers"
+      ]
     },
     {
       "id": "explorer.hangs",
       "title": "סייר הקבצים נתקע או מגיב באיטיות",
       "category": "סייר הקבצים",
       "description": "תקיעה עשויה להיות קשורה להרחבת Shell, רכיב תצוגה מקדימה, קובץ פגום, עומס או תקלה ב-Explorer.",
-      "symptoms": ["סייר הקבצים נתקע", "חלון לא מגיב", "תיקייה נפתחת לאט", "explorer קופא"],
-      "keywords": ["explorer", "סייר הקבצים", "נתקע", "תקיעה", "קופא", "לא מגיב", "איטי", "תיקייה", "shell extension", "הרחבת shell", "preview handler"],
-      "suggestedChecks": ["בדיקת אירועי Application Hang וקריסות Explorer", "בדיקת הרחבות Shell ורכיבי Preview Handler", "בדיקת תהליכים וצריכת משאבים בזמן התקיעה", "בדיקת האם התקלה מתרחשת בתיקייה או בסוג קובץ מסוים"],
+      "symptoms": [
+        "סייר הקבצים נתקע",
+        "חלון לא מגיב",
+        "תיקייה נפתחת לאט",
+        "explorer קופא"
+      ],
+      "keywords": [
+        "explorer",
+        "סייר הקבצים",
+        "נתקע",
+        "תקיעה",
+        "קופא",
+        "לא מגיב",
+        "איטי",
+        "תיקייה",
+        "shell extension",
+        "הרחבת shell",
+        "preview handler"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי Application Hang וקריסות Explorer",
+        "בדיקת הרחבות Shell ורכיבי Preview Handler",
+        "בדיקת תהליכים וצריכת משאבים בזמן התקיעה",
+        "בדיקת האם התקלה מתרחשת בתיקייה או בסוג קובץ מסוים"
+      ],
       "evidenceNote": "יש להצליב אירועים ורכיבים פעילים; אין להניח שכל הרחבת Shell היא הגורם.",
-      "sources": ["https://learn.microsoft.com/en-us/windows/win32/shell/shell-exts", "https://learn.microsoft.com/en-us/windows/win32/wer/"]
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/win32/shell/shell-exts",
+        "https://learn.microsoft.com/en-us/windows/win32/wer/"
+      ]
     },
     {
       "id": "system.memory-pressure",
       "title": "המחשב איטי בגלל לחץ זיכרון אפשרי",
       "category": "ביצועים",
       "description": "מחסור בזיכרון זמין עלול לגרום לשימוש מוגבר בזיכרון וירטואלי ולהאטה, במיוחד בעת הפעלת כמה תוכנות.",
-      "symptoms": ["המחשב איטי", "תוכנות נתקעות", "אין מספיק זיכרון", "זיכרון מלא"],
-      "keywords": ["איטי", "איטיות", "נתקע", "נתקעות", "קופא", "ram", "זיכרון", "memory", "paging", "זיכרון וירטואלי"],
-      "suggestedChecks": ["מדידת זיכרון פיזי זמין והתחייבות זיכרון", "דירוג תהליכים לפי צריכת RAM", "בדיקת פעילות Paging", "השוואת מדידות לאורך זמן ולא רק בדגימה יחידה"],
+      "symptoms": [
+        "המחשב איטי",
+        "תוכנות נתקעות",
+        "אין מספיק זיכרון",
+        "זיכרון מלא"
+      ],
+      "keywords": [
+        "איטי",
+        "איטיות",
+        "נתקע",
+        "נתקעות",
+        "קופא",
+        "ram",
+        "זיכרון",
+        "memory",
+        "paging",
+        "זיכרון וירטואלי"
+      ],
+      "suggestedChecks": [
+        "מדידת זיכרון פיזי זמין והתחייבות זיכרון",
+        "דירוג תהליכים לפי צריכת RAM",
+        "בדיקת פעילות Paging",
+        "השוואת מדידות לאורך זמן ולא רק בדגימה יחידה"
+      ],
       "evidenceNote": "נדרשות מדידות בזמן אמת ולאורך זמן; צריכת RAM גבוהה לבדה אינה מוכיחה תקלה."
     },
     {
@@ -40,9 +113,28 @@
       "title": "נפח פנוי נמוך בכונן המערכת",
       "category": "אחסון",
       "description": "מחסור במקום פנוי בכונן Windows עלול להפריע לעדכונים, לקבצים זמניים ולפעולת תוכנות.",
-      "symptoms": ["אין מקום בדיסק", "כונן מלא", "אין מספיק מקום", "המחשב איטי"],
-      "keywords": ["דיסק מלא", "כונן מלא", "מקום פנוי", "אחסון", "שטח", "storage", "disk", "c:", "איטי"],
-      "suggestedChecks": ["בדיקת נפח פנוי בכונן המערכת", "בדיקת תיקיות זמניות דרך מנגנוני Windows המותרים", "בדיקת שגיאות אחסון ביומן האירועים"],
+      "symptoms": [
+        "אין מקום בדיסק",
+        "כונן מלא",
+        "אין מספיק מקום",
+        "המחשב איטי"
+      ],
+      "keywords": [
+        "דיסק מלא",
+        "כונן מלא",
+        "מקום פנוי",
+        "אחסון",
+        "שטח",
+        "storage",
+        "disk",
+        "c:",
+        "איטי"
+      ],
+      "suggestedChecks": [
+        "בדיקת נפח פנוי בכונן המערכת",
+        "בדיקת תיקיות זמניות דרך מנגנוני Windows המותרים",
+        "בדיקת שגיאות אחסון ביומן האירועים"
+      ],
       "evidenceNote": "יש למדוד את המקום הפנוי; אין למחוק קבצים אוטומטית."
     },
     {
@@ -50,21 +142,148 @@
       "title": "אתרים או תוכנות אינם מצליחים להתחבר בגלל בעיית DNS אפשרית",
       "category": "רשת ואינטרנט",
       "description": "כשל בפתרון שמות עשוי לגרום לכך שחיבור לפי כתובת IP עובד אך שמות מתחם אינם נפתחים.",
-      "symptoms": ["אין אינטרנט", "אתרים לא נפתחים", "חיבור נכשל", "DNS לא עובד"],
-      "keywords": ["אינטרנט", "רשת", "אתר", "אתרים", "לא נפתח", "dns", "שם מתחם", "domain", "חיבור", "wifi"],
-      "suggestedChecks": ["בדיקת מתאם הרשת וכתובות DNS", "בדיקת פתרון שם מתחם", "השוואת בדיקת חיבור לפי שם ולפי כתובת", "בדיקת אירועי רשת רלוונטיים"],
-      "evidenceNote": "יש להבחין בין DNS, ניתוק רשת, חסימת Firewall ובעיית ספק."
+      "symptoms": [
+        "אין אינטרנט",
+        "אתרים לא נפתחים",
+        "חיבור נכשל",
+        "DNS לא עובד"
+      ],
+      "keywords": [
+        "אינטרנט",
+        "רשת",
+        "אתר",
+        "אתרים",
+        "לא נפתח",
+        "dns",
+        "שם מתחם",
+        "domain",
+        "חיבור",
+        "wifi"
+      ],
+      "suggestedChecks": [
+        "בדיקת מתאם הרשת וכתובות DNS",
+        "בדיקת פתרון שם מתחם",
+        "השוואת בדיקת חיבור לפי שם ולפי כתובת",
+        "בדיקת אירועי רשת רלוונטיים"
+      ],
+      "evidenceNote": "יש להבחין בין DNS, ניתוק רשת, חסימת Firewall ובעיית ספק.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues"
+      ]
     },
     {
       "id": "app.crashes",
       "title": "תוכנה קורסת או נסגרת באופן בלתי צפוי",
       "category": "תוכנות",
       "description": "קריסה עשויה להיות קשורה לתוכנה עצמה, לרכיב DLL, למנהל התקן או לתלות חסרה.",
-      "symptoms": ["תוכנה קורסת", "התוכנה נסגרת", "שגיאה בפתיחת תוכנה", "יישום הפסיק לפעול"],
-      "keywords": ["קורסת", "קריסה", "נסגרת", "שגיאה", "תוכנה", "יישום", "app", "crash", "dll", "לא נפתחת"],
-      "suggestedChecks": ["בדיקת Application Error ו-Windows Error Reporting", "זיהוי שם היישום והמודול שגרם לכשל אם נרשם", "בדיקת גרסת התוכנה ותלויותיה", "בדיקת אירועים חוזרים באותו זמן"],
+      "symptoms": [
+        "תוכנה קורסת",
+        "התוכנה נסגרת",
+        "שגיאה בפתיחת תוכנה",
+        "יישום הפסיק לפעול"
+      ],
+      "keywords": [
+        "קורסת",
+        "קריסה",
+        "נסגרת",
+        "שגיאה",
+        "תוכנה",
+        "יישום",
+        "app",
+        "crash",
+        "dll",
+        "לא נפתחת"
+      ],
+      "suggestedChecks": [
+        "בדיקת Application Error ו-Windows Error Reporting",
+        "זיהוי שם היישום והמודול שגרם לכשל אם נרשם",
+        "בדיקת גרסת התוכנה ותלויותיה",
+        "בדיקת אירועים חוזרים באותו זמן"
+      ],
       "evidenceNote": "שם מודול שגיאה הוא רמז בלבד ואינו תמיד הגורם המקורי.",
-      "sources": ["https://learn.microsoft.com/en-us/windows/win32/wer/"]
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/win32/wer/"
+      ]
+    },
+    {
+      "id": "windows.update-failures",
+      "title": "Windows Update נכשל או נתקע",
+      "category": "Windows Update",
+      "description": "כשלי עדכון עשויים לנבוע משירותים, מדיניות, חיבור רשת, מטמון עדכונים, רכיבי מערכת פגומים, שטח אחסון או מנהל התקן לא תואם. יש לזהות קודם את קוד השגיאה והשלב שבו העדכון נכשל.",
+      "symptoms": [
+        "Windows Update נכשל",
+        "עדכון Windows נתקע",
+        "עדכונים לא יורדים",
+        "עדכון לא מצליח להתקין",
+        "קוד שגיאה בעדכון"
+      ],
+      "keywords": [
+        "windows update",
+        "עדכון חלונות",
+        "עדכונים",
+        "עדכון נכשל",
+        "עדכון נתקע",
+        "0x8007000d",
+        "0x800705b4",
+        "0x80240034",
+        "0x800f0922",
+        "0xc1900101",
+        "0x80248014",
+        "0x80070005",
+        "0x80070002"
+      ],
+      "suggestedChecks": [
+        "איסוף קוד השגיאה המדויק והיסטוריית העדכונים",
+        "בדיקת שירותי Windows Update והשירותים התלויים בהם",
+        "בדיקת נפח פנוי בכונן המערכת וחיבור הרשת",
+        "בדיקת אירועים ולוגים של Windows Update",
+        "בדיקת התאמה של מנהלי התקנים ומדיניות עדכונים",
+        "שקילת פותר הבעיות המובנה של Windows לפני פעולות תיקון"
+      ],
+      "evidenceNote": "קוד שגיאה עשוי להצביע על כיוון בלבד. אין לאפס מטמון, להשבית Firewall או להסיר מנהלי התקנים ללא אבחון ספציפי ואישור.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/troubleshoot-problems-updating-windows",
+        "https://learn.microsoft.com/en-us/windows/deployment/update/windows-update-troubleshooting",
+        "https://support.microsoft.com/en-gb/windows/experience/windows-update-troubleshooter"
+      ]
+    },
+    {
+      "id": "windows.system-file-corruption",
+      "title": "חשד לפגיעה בקובצי מערכת של Windows",
+      "category": "יציבות Windows",
+      "description": "קובצי מערכת חסרים או פגומים עלולים לגרום לתכונות Windows לפעול באופן שגוי, לשגיאות מערכת, לקיפאון או לחוסר יציבות. יש לבדוק תחילה אם קיימים סימנים מתאימים לפני הצעת כלי תיקון.",
+      "symptoms": [
+        "Windows מתנהג בצורה מוזרה",
+        "שגיאות מערכת חוזרות",
+        "תכונות Windows לא עובדות",
+        "המחשב קופא",
+        "קובצי מערכת פגומים"
+      ],
+      "keywords": [
+        "sfc",
+        "dism",
+        "קובצי מערכת",
+        "קבצי מערכת",
+        "system files",
+        "corruption",
+        "פגומים",
+        "פגיעה במערכת",
+        "קופא",
+        "קיפאון",
+        "שגיאת מערכת"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי מערכת חוזרים וסימני פגיעה ברכיבי Windows",
+        "בדיקת היסטוריית תיקונים ועדכונים",
+        "הצגת מידע על DISM CheckHealth ו-ScanHealth כבדיקות אבחון",
+        "רק לאחר אישור מפורש: הצעת DISM RestoreHealth ולאחריו SFC /scannow בהתאם להנחיות Microsoft",
+        "בדיקת תוצאות וקובצי CBS לאחר השלמת הסריקה"
+      ],
+      "evidenceNote": "DISM ו-SFC הם כלי תיקון ולא בדיקות חסרות סיכון לחלוטין. אין להפעילם אוטומטית; נדרשים הרשאות מנהל, הסבר ואישור משתמש.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files",
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image?view=windows-11"
+      ]
     }
   ]
 }
