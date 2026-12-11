@@ -19,7 +19,7 @@ public static class DiagnosticKnowledgeCatalog
             ["אייקונים לא מופיעים", "סמלים חסרים", "קבצים מוצגים כאייקון ריק", "תצוגה מקדימה לא עובדת"],
             ["apk", "android package", "אייקון", "אייקונים", "סמל", "סמלים", "thumbnail", "icon", "תמונה מקדימה", "סייר", "explorer", "סיומת קובץ"],
             ["בדיקת שיוך הסיומת APK", "איתור Icon Handler ו-Thumbnail Handler הרשומים עבור סוג הקובץ", "בדיקת הרחבות Shell של תוכנות צד שלישי", "בדיקת מטמון אייקונים ותמונות ממוזערות", "בדיקת אירועי Explorer בזמן הופעת התקלה"],
-            "נדרש לאמת איזה רכיב מספק את האייקונים והאם קיימת התנגשות; אין להסיק אשמה מעצם התקנת תוכנה."),
+            "נדרש לאמת איזה רכיב מספק את האייקונים והאם קיימת התנגשות; אין להסיק אשמה מעצם התקנת תוכנה.") { Sources = ["https://learn.microsoft.com/en-us/windows/win32/shell/shell-exts", "https://learn.microsoft.com/en-us/windows/win32/shell/handlers"] },
         new(
             "explorer.hangs",
             "סייר הקבצים נתקע או מגיב באיטיות",
@@ -28,7 +28,7 @@ public static class DiagnosticKnowledgeCatalog
             ["סייר הקבצים נתקע", "חלון לא מגיב", "תיקייה נפתחת לאט", "explorer קופא"],
             ["explorer", "סייר הקבצים", "נתקע", "תקיעה", "קופא", "לא מגיב", "איטי", "תיקייה", "shell extension", "הרחבת shell", "preview handler"],
             ["בדיקת אירועי Application Hang וקריסות Explorer", "בדיקת הרחבות Shell ורכיבי Preview Handler", "בדיקת תהליכים וצריכת משאבים בזמן התקיעה", "בדיקת האם התקלה מתרחשת בתיקייה או בסוג קובץ מסוים"],
-            "יש להצליב אירועים ורכיבים פעילים; אין להניח שכל הרחבת Shell היא הגורם."),
+            "יש להצליב אירועים ורכיבים פעילים; אין להניח שכל הרחבת Shell היא הגורם.") { Sources = ["https://learn.microsoft.com/en-us/windows/win32/shell/shell-exts", "https://learn.microsoft.com/en-us/windows/win32/wer/"] },
         new(
             "system.memory-pressure",
             "המחשב איטי בגלל לחץ זיכרון אפשרי",
@@ -64,6 +64,6 @@ public static class DiagnosticKnowledgeCatalog
             ["תוכנה קורסת", "התוכנה נסגרת", "שגיאה בפתיחת תוכנה", "יישום הפסיק לפעול"],
             ["קורסת", "קריסה", "נסגרת", "שגיאה", "תוכנה", "יישום", "app", "crash", "dll", "לא נפתחת"],
             ["בדיקת Application Error ו-Windows Error Reporting", "זיהוי שם היישום והמודול שגרם לכשל אם נרשם", "בדיקת גרסת התוכנה ותלויותיה", "בדיקת אירועים חוזרים באותו זמן"],
-            "שם מודול שגיאה הוא רמז בלבד ואינו תמיד הגורם המקורי.")
+            "שם מודול שגיאה הוא רמז בלבד ואינו תמיד הגורם המקורי.") { Sources = ["https://learn.microsoft.com/en-us/windows/win32/wer/"] }
     ];
 }
