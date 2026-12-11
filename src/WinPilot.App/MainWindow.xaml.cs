@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text.Json;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -102,6 +104,7 @@ public partial class MainWindow : Window
     {
         ScanButton.IsEnabled = false;
         DeepScanButton.IsEnabled = false;
+        ExportFindingsButton.IsEnabled = false;
         ScanButton.Content = deepScan ? "סריקה מלאה" : "סורק...";
         DeepScanButton.Content = deepScan ? "סורק לעומק..." : "סריקה עמוקה";
         ScanStatusText.Text = deepScan
@@ -116,6 +119,7 @@ public partial class MainWindow : Window
                 _findings.Add(finding);
 
             _findingsView.Refresh();
+            ExportFindingsButton.IsEnabled = _findings.Count > 0;
             ScanStatusText.Text = $"הסריקה הסתיימה. התגלו {_findings.Count} ממצאים. הסריקה לקריאה בלבד ולא שינתה דבר במערכת.";
         }
         catch (Exception ex)
@@ -129,6 +133,41 @@ public partial class MainWindow : Window
             DeepScanButton.IsEnabled = true;
             ScanButton.Content = "סריקה מלאה";
             DeepScanButton.Content = "סריקה עמוקה";
+        }
+    }
+
+    private void ExportFindings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_findings.Count == 0)
+            return;
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "ייצוא תוצאות סריקה",
+            Filter = "קובץ JSON (*.json)|*.json",
+            FileName = $"WinPilot-Scan-{DateTime.Now:yyyyMMdd-HHmm}.json",
+            DefaultExt = ".json",
+            AddExtension = true
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            var export = new
+            {
+                ExportedAt = DateTimeOffset.Now,
+                Application = "WinPilot",
+                Findings = _findings.ToArray()
+            };
+            var json = JsonSerializer.Serialize(export, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(dialog.FileName, json, System.Text.Encoding.UTF8);
+            BreadcrumbText.Text = "WinPilot  ›  תוצאות הסריקה יוצאו";
+        }
+        catch (Exception ex)
+        {
+            ShowThemedDialog("ייצוא נכשל", ex.Message);
         }
     }
 
