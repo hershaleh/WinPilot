@@ -7,6 +7,13 @@ namespace WinPilot.Core.Services;
 /// </summary>
 public sealed class ActionPreflightService
 {
+    private static readonly HashSet<string> ApprovedSettingsUris = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ms-settings:display",
+        "ms-settings:bluetooth",
+        "ms-settings:network-status"
+    };
+
     public ActionPreflightResult Evaluate(ActionDefinition action, bool isAdministrator)
     {
         ArgumentNullException.ThrowIfNull(action);
@@ -29,9 +36,8 @@ public sealed class ActionPreflightService
         if (action.Availability == ActionAvailability.RequiresAdministrator && !isAdministrator)
             return Result(ActionReadiness.AdministratorRequired, "הפעולה דורשת הרשאות מנהל. WinPilot לא יבקש הרשאה בשלב הבדיקה.", false, requiresAdministrator: true);
 
-        if (action.SettingsUri is null ||
-            !action.SettingsUri.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
-            return Result(ActionReadiness.NotImplemented, "לא הוגדר יעד ביצוע מאושר לפעולה. היא מוצגת כפריט מתוכנן בלבד.", false);
+        if (action.SettingsUri is null || !ApprovedSettingsUris.Contains(action.SettingsUri))
+            return Result(ActionReadiness.NotImplemented, "יעד הפעולה אינו נמצא ברשימת היעדים המאושרים. היא מוצגת כפריט מידע בלבד.", false);
 
         var needsConfirmation = action.RequiresConfirmation || action.Risk is ActionRisk.Moderate or ActionRisk.High or ActionRisk.Critical;
         if (needsConfirmation)
