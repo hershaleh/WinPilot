@@ -37,6 +37,12 @@ dotnet build .\WinPilot.sln -c Release
 dotnet run --project .\src\WinPilot.App\WinPilot.App.csproj
 ```
 
+Run the core safety regression checks:
+
+```powershell
+dotnet run --project .\tools\WinPilot.Core.Tests\WinPilot.Core.Tests.csproj --configuration Release
+```
+
 ## Project layout
 
 - `src/WinPilot.App` — WPF application, navigation, and Windows Settings-inspired presentation.
