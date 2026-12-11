@@ -1,25 +1,25 @@
 # WinPilot
 
-**WinPilot** is a local-first Windows control and automation center.
+**WinPilot** is a local-first Windows control, discovery, and automation center.
 
-The goal is to bring Windows settings, system tools, reusable actions, shortcuts, and multi-step automations into one clear application. The default interface is approachable; advanced system controls are available when needed.
+The goal is to bring visible Windows settings, hidden capabilities, system tools, reusable actions, shortcuts, and multi-step automations into one application. The Hebrew right-to-left interface is designed to feel familiar to Windows 11 Settings.
 
 ## Current status
 
-**Early development — foundation milestone**
+**Early development**
 
 The repository currently contains:
-- A .NET 10 WPF solution.
-- A separate core library for action definitions and the starter catalog.
-- A Hebrew, right-to-left desktop shell.
-- Quick links to selected Windows Settings pages.
-- Initial architecture and safety guidelines.
+- A .NET 10 WPF solution and a separate core library.
+- A Windows Settings-inspired light interface with Hebrew RTL navigation.
+- A first read-only Windows discovery scanner using built-in PowerShell and Windows inventory sources.
+- An initial catalog of hidden capabilities, Settings URIs, accessibility-related features, and system commands.
+- Architecture and execution-safety guidelines.
 
-The action engine, automation builder, package format, and standalone export are planned milestones; they are not implemented yet.
+The scanner has not yet been validated on a local Windows machine. The action engine, full automation builder, WPA package format, and standalone export remain planned work.
 
 ## Requirements
 
-- Windows 10/11 (initial target: Windows 11)
+- Windows 11 (initial target; some discovery sources also work on Windows 10)
 - .NET 10 SDK
 - Visual Studio 2022 with the .NET desktop development workload, or the .NET CLI
 
@@ -35,17 +35,20 @@ dotnet run --project .\src\WinPilot.App\WinPilot.App.csproj
 
 ## Project layout
 
-- `src/WinPilot.App` — WPF desktop application.
-- `src/WinPilot.Core` — action models and core logic.
+- `src/WinPilot.App` — WPF desktop application and presentation layer.
+- `src/WinPilot.Core` — action models, hidden-capability catalog, and discovery service.
 - `docs/ARCHITECTURE.md` — architecture and execution-safety principles.
 
-## Safety principles
+## Discovery and safety
 
-- Imported action packages must never run automatically.
+- Discovery is read-only and must not change system state.
+- Windows editions and sessions expose different commands and capabilities; an unavailable source is not proof that a feature does not exist.
+- Hidden-capability catalog entries are not automatically assumed to work on every machine.
 - Privileged or destructive actions must show what they will change and request confirmation.
 - Elevation should be requested only for the specific operation that needs it.
 - Results should be verified, not inferred only from a process exit code.
 - An action must not be described as reversible unless a tested rollback exists.
+- Imported action packages must never run automatically.
 
 ## License
 
