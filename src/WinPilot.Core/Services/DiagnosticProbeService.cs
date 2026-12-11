@@ -126,6 +126,75 @@ public sealed class DiagnosticProbeService
                 $sfc=Get-Command sfc.exe -ErrorAction SilentlyContinue
                 Add-Evidence 'System File Checker' $(if($sfc){'זמין'}else{'לא נמצא'}) 'זוהה כלי SFC. לא בוצעה סריקת תיקון.' 'sfc.exe' 'גבוהה'
             }
+            'device.bluetooth' {
+                Get-PnpDevice -Class Bluetooth -ErrorAction SilentlyContinue | ForEach-Object { Add-Evidence 'מתאם/התקן Bluetooth' ([string]$_.Status) $_.FriendlyName 'Get-PnpDevice' 'גבוהה' }
+                $svc=Get-Service bthserv -ErrorAction SilentlyContinue
+                if($svc){Add-Evidence 'Bluetooth Support Service' ([string]$svc.Status) $svc.StartType 'Get-Service' 'גבוהה'}
+            }
+            'device.audio' {
+                foreach($name in @('Audiosrv','AudioEndpointBuilder')){$svc=Get-Service $name -ErrorAction SilentlyContinue;if($svc){Add-Evidence "שירות $name" ([string]$svc.Status) $svc.StartType 'Get-Service' 'גבוהה'}}
+                Get-PnpDevice -Class Media -ErrorAction SilentlyContinue | Select-Object -First 25 | ForEach-Object { Add-Evidence 'התקן שמע' ([string]$_.Status) $_.FriendlyName 'Get-PnpDevice' 'גבוהה' }
+            }
+            'device.printer' {
+                $svc=Get-Service Spooler -ErrorAction SilentlyContinue
+                if($svc){Add-Evidence 'Print Spooler' ([string]$svc.Status) $svc.StartType 'Get-Service' 'גבוהה'}
+                Get-Printer -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object { Add-Evidence 'מדפסת מותקנת' ([string]$_.PrinterStatus) $_.Name 'Get-Printer' 'גבוהה' }
+                Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PrintService/Operational';StartTime=(Get-Date).AddDays(-7)} -MaxEvents 30 | ForEach-Object { Add-Evidence 'אירוע PrintService' ("Event $($_.Id)") (($_.Message -replace '\s+',' ').Substring(0,[math]::Min(350,($_.Message -replace '\s+',' ').Length))) 'PrintService' 'בינונית' }
+            }
+            'device.camera' {
+                Get-PnpDevice -Class Camera -ErrorAction SilentlyContinue | ForEach-Object { Add-Evidence 'מצלמה' ([string]$_.Status) $_.FriendlyName 'Get-PnpDevice' 'גבוהה' }
+                Get-PnpDevice -Class Image -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { Add-Evidence 'התקן תמונה' ([string]$_.Status) $_.FriendlyName 'Get-PnpDevice' 'בינונית' }
+            }
+            'system.blue-screen' {
+                $events=Get-WinEvent -FilterHashtable @{LogName='System';StartTime=(Get-Date).AddDays(-30);Id=41,1001,17,18,19} -MaxEvents 60
+                foreach($event in ($events | Where-Object {$_.ProviderName -match 'BugCheck|WHEA|Kernel-Power'} | Select-Object -First 30)) {
+                    $msg=($event.Message -replace '\s+',' ').Trim(); if($msg.Length -gt 500){$msg=$msg.Substring(0,500)}
+                    Add-Evidence 'אירוע קריסה/חומרה' ("$($event.ProviderName) · Event $($event.Id) · $($event.TimeCreated)") $msg 'System Event Log' 'גבוהה'
+                }
+                Get-ChildItem "$env:SystemRoot\Minidump" -Filter '*.dmp' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 10 | ForEach-Object { Add-Evidence 'קובץ Minidump' ([string]$_.LastWriteTime) $_.Name 'Minidump folder (metadata only)' 'גבוהה' }
+            }
+            'system.startup-slow' {
+                Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';StartTime=(Get-Date).AddDays(-14)} -MaxEvents 80 | Where-Object {$_.Id -ge 100 -and $_.Id -le 199} | Select-Object -First 25 | ForEach-Object { $msg=($_.Message -replace '\s+',' ').Trim(); if($msg.Length -gt 450){$msg=$msg.Substring(0,450)}; Add-Evidence 'אירוע ביצועי אתחול' ("Event $($_.Id) · $($_.TimeCreated)") $msg 'Diagnostics-Performance' 'גבוהה' }
+                Get-CimInstance Win32_StartupCommand | Select-Object -First 30 | ForEach-Object { Add-Evidence 'פריט אתחול' $_.Name $_.Command 'Win32_StartupCommand' 'בינונית' }
+            }
+            'system.device-errors' {
+                Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {$_.Status -ne 'OK'} | Select-Object -First 50 | ForEach-Object {
+                    $id=$_.InstanceId
+                    $problem=(Get-CimInstance Win32_PnPEntity -Filter "PNPDeviceID='$($id.Replace('\','\\').Replace("'","''"))'" -ErrorAction SilentlyContinue | Select-Object -First 1).ConfigManagerErrorCode
+                    Add-Evidence 'התקן עם מצב חריג' ([string]$_.Status) "$($_.FriendlyName) · ProblemCode $problem" 'Get-PnpDevice / Win32_PnPEntity' 'גבוהה'
+                }
+            }
+            'system.search' {
+                $svc=Get-Service WSearch -ErrorAction SilentlyContinue
+                if($svc){Add-Evidence 'Windows Search' ([string]$svc.Status) $svc.StartType 'Get-Service' 'גבוהה'}
+                Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Search/Operational';StartTime=(Get-Date).AddDays(-7)} -MaxEvents 30 | ForEach-Object {Add-Evidence 'אירוע Windows Search' ("Event $($_.Id)") (($_.Message -replace '\s+',' ').Substring(0,[math]::Min(350,($_.Message -replace '\s+',' ').Length))) 'Search Event Log' 'בינונית'}
+            }
+            'system.shutdown' {
+                Get-WinEvent -FilterHashtable @{LogName='System';StartTime=(Get-Date).AddDays(-14);Id=1,12,13,41,42,107,109,1074,6005,6006,6008} -MaxEvents 60 | Select-Object -First 35 | ForEach-Object { $msg=($_.Message -replace '\s+',' ').Trim(); if($msg.Length -gt 400){$msg=$msg.Substring(0,400)}; Add-Evidence 'אירוע כיבוי/שינה' ("Event $($_.Id) · $($_.TimeCreated)") $msg $_.ProviderName 'בינונית' }
+            }
+            'security.defender' {
+                try{$status=Get-MpComputerStatus -ErrorAction Stop; Add-Evidence 'Defender Antivirus' ([string]$status.AntivirusEnabled) "Real-time protection: $($status.RealTimeProtectionEnabled) · Signature: $($status.AntivirusSignatureVersion)" 'Get-MpComputerStatus' 'גבוהה'}catch{Add-Evidence 'מצב Defender' 'לא זמין' $_.Exception.Message 'Get-MpComputerStatus' 'נמוכה'}
+                $svc=Get-Service WinDefend -ErrorAction SilentlyContinue
+                if($svc){Add-Evidence 'WinDefend service' ([string]$svc.Status) $svc.StartType 'Get-Service' 'בינונית'}
+            }
+            'system.activation' {
+                $products=Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL" -ErrorAction SilentlyContinue | Where-Object {$_.Name -match 'Windows'}
+                foreach($p in $products){Add-Evidence 'מצב רישוי Windows' ([string]$p.LicenseStatus) "$($p.Name) · Partial key suffix: $($p.PartialProductKey)" 'SoftwareLicensingProduct' 'בינונית'}
+            }
+            'network.wifi' {
+                Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object {$_.Name -match 'Wi-Fi|Wireless' -or $_.InterfaceDescription -match 'Wi-Fi|Wireless'} | ForEach-Object {Add-Evidence 'מתאם Wi-Fi' ([string]$_.Status) $_.InterfaceDescription 'Get-NetAdapter' 'גבוהה'}
+                $wlan=(& netsh.exe wlan show interfaces 2>&1 | Out-String).Trim()
+                if($wlan.Length -gt 1800){$wlan=$wlan.Substring(0,1800)}
+                Add-Evidence 'מצב ממשק WLAN' 'נאסף' $wlan 'netsh wlan show interfaces' 'בינונית'
+            }
+            'system.app-compatibility' {
+                Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddDays(-14);Id=33,59,1000,1001} -MaxEvents 80 | Select-Object -First 30 | ForEach-Object { $msg=($_.Message -replace '\s+',' ').Trim(); if($msg.Length -gt 450){$msg=$msg.Substring(0,450)}; Add-Evidence 'אירוע תאימות/יישום' ("Event $($_.Id) · $($_.TimeCreated)") $msg $_.ProviderName 'בינונית' }
+            }
+            'network.firewall' {
+                Get-NetFirewallProfile -ErrorAction SilentlyContinue | ForEach-Object {Add-Evidence "Firewall · $($_.Name)" ([string]$_.Enabled) "Default inbound: $($_.DefaultInboundAction) · outbound: $($_.DefaultOutboundAction)" 'Get-NetFirewallProfile' 'גבוהה'}
+                $rules=Get-NetFirewallRule -Enabled True -ErrorAction SilentlyContinue
+                Add-Evidence 'כללי Firewall פעילים' ([string]@($rules).Count) 'נספרו כללים פעילים בלבד; לא בוצע שינוי.' 'Get-NetFirewallRule' 'בינונית'
+            }
         }
         ConvertTo-Json -InputObject @($items.ToArray()) -Depth 4 -Compress
         """;
@@ -134,7 +203,11 @@ public sealed class DiagnosticProbeService
     {
         "explorer.apk-icons", "explorer.hangs", "system.memory-pressure",
         "storage.low-space", "network.dns-resolution", "app.crashes",
-        "windows.update-failures", "windows.system-file-corruption"
+        "windows.update-failures", "windows.system-file-corruption",
+        "device.bluetooth", "device.audio", "device.printer", "device.camera",
+        "system.blue-screen", "system.startup-slow", "system.device-errors",
+        "system.search", "system.shutdown", "security.defender", "system.activation",
+        "network.wifi", "system.app-compatibility", "network.firewall"
     };
 
     public async Task<DiagnosticEvidenceReport> RunAsync(string diagnosticId, CancellationToken cancellationToken = default)
