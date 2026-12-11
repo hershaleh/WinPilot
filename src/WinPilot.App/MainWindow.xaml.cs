@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 {
     private readonly DiscoveryService _discoveryService = new();
     private readonly FindingActionAdvisor _actionAdvisor = new();
+    private readonly ActionPreflightService _preflightService = new();
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -291,7 +292,17 @@ public partial class MainWindow : Window
         var action = ActionCatalog.GetStarterActions()
             .FirstOrDefault(item => item.Id == actionId);
 
-        if (action?.SettingsUri is null)
+        if (action is null)
+            return;
+
+        var preflight = _preflightService.Evaluate(action, isAdministrator: false);
+        if (!preflight.CanProceed || preflight.RequiresConfirmation)
+        {
+            ShowThemedDialog("הפעולה אינה מוכנה להפעלה", preflight.Message);
+            return;
+        }
+
+        if (action.SettingsUri is null)
             return;
 
         try
@@ -306,9 +317,22 @@ public partial class MainWindow : Window
 
     private void ShowCatalog_Click(object sender, RoutedEventArgs e)
     {
-        var names = string.Join(Environment.NewLine,
-            ActionCatalog.GetStarterActions().Select(action => $"• {action.Name} — {action.Description}"));
-        ShowThemedDialog("ספריית הפעולות הראשונית", names);
+        var lines = ActionCatalog.GetStarterActions().Select(action =>
+        {
+            var check = _preflightService.Evaluate(action, isAdministrator: false);
+            var status = check.Readiness switch
+            {
+                ActionReadiness.Ready => "מוכנה · פתיחת הגדרות",
+                ActionReadiness.ConfirmationRequired => "ממתינה לאישור",
+                ActionReadiness.AdministratorRequired => "דורשת מנהל",
+                ActionReadiness.NotImplemented => "עדיין בפיתוח",
+                ActionReadiness.Unsupported => "לא נתמכת",
+                ActionReadiness.Unavailable => "לא זמינה",
+                _ => "דורשת בדיקה"
+            };
+            return $"• {action.Name} [{status}] — {action.Description}{Environment.NewLine}  {check.Message}";
+        });
+        ShowThemedDialog("ספריית הפעולות ובדיקת מוכנות", string.Join(Environment.NewLine + Environment.NewLine, lines));
     }
 
     private void ShowThemedDialog(string title, string message)
