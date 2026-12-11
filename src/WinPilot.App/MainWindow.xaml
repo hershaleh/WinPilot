@@ -116,10 +116,17 @@
                                         <TextBlock Text="סריקה מקיפה" FontSize="16" FontWeight="SemiBold"/>
                                         <TextBlock Text="הסריקה אוספת מידע בלבד ואינה משנה הגדרות." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
                                     </StackPanel>
-                                    <Button x:Name="ScanButton" DockPanel.Dock="Left" Style="{StaticResource PrimaryButton}" Content="התחל סריקה" Click="ScanButton_Click" VerticalAlignment="Center"/>
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                        <Button x:Name="ScanButton" Style="{StaticResource PrimaryButton}" Content="סריקה מלאה" Click="ScanButton_Click" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Button x:Name="DeepScanButton" Content="סריקה עמוקה" Click="DeepScanButton_Click" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </DockPanel>
                             </Border>
                             <TextBlock x:Name="ScanStatusText" Text="טרם בוצעה סריקה במחשב זה." Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="סינון תוצאות" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox x:Name="FindingsSearchBox" TextChanged="FindingsSearchBox_TextChanged" ToolTip="חיפוש בממצאי הסריקה"/>
+                            </DockPanel>
                             <Border Background="White" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7" Padding="8">
                                 <DataGrid x:Name="FindingsGrid" MinHeight="340" MaxHeight="560">
                                     <DataGrid.Columns>
@@ -128,6 +135,7 @@
                                         <DataGridTextColumn Header="ערך שזוהה" Binding="{Binding Value}" Width="3*"/>
                                         <DataGridTextColumn Header="מקור" Binding="{Binding Source}" Width="190"/>
                                         <DataGridTextColumn Header="ודאות" Binding="{Binding Confidence}" Width="85"/>
+                                        <DataGridTextColumn Header="פרטים" Binding="{Binding Details}" Width="2*"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Border>
@@ -141,7 +149,10 @@
                             <Border Background="#FFF8E7" BorderBrush="#F0DFAE" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16">
                                 <TextBlock Text="הפריטים במאגר הם מידע והצעות. לפני הפעלה נבדוק התאמה לגרסת Windows, הרשאות וסיכון." Foreground="#684D00" TextWrapping="Wrap"/>
                             </Border>
-                            <TextBox x:Name="HiddenSearchBox" TextChanged="HiddenSearchBox_TextChanged" Margin="0,0,0,14" ToolTip="חיפוש לפי שם, קטגוריה או מנגנון"/>
+                            <DockPanel Margin="0,0,0,14">
+                                <ComboBox x:Name="HiddenCategoryFilter" Width="210" Margin="8,0,0,0" Padding="8,6" SelectionChanged="HiddenCategoryFilter_SelectionChanged" VerticalContentAlignment="Center"/>
+                                <TextBox x:Name="HiddenSearchBox" TextChanged="HiddenSearchBox_TextChanged" ToolTip="חיפוש לפי שם, קטגוריה או מנגנון"/>
+                            </DockPanel>
                             <ItemsControl x:Name="HiddenCapabilitiesItems">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
@@ -157,7 +168,10 @@
                                                 <TextBlock Text="{Binding CommandOrUri}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                                 <DockPanel>
                                                     <TextBlock Text="{Binding Support}" Foreground="{StaticResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
-                                                    <Button DockPanel.Dock="Left" Content="העתק" Padding="10,5" Click="CopyCapability_Click" Tag="{Binding CommandOrUri}"/>
+                                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                                        <Button Content="פתח" IsEnabled="{Binding CanOpen}" Padding="10,5" Margin="0,0,6,0" Click="OpenCapability_Click" Tag="{Binding CommandOrUri}"/>
+                                                        <Button Content="העתק" Padding="10,5" Click="CopyCapability_Click" Tag="{Binding CommandOrUri}"/>
+                                                    </StackPanel>
                                                 </DockPanel>
                                             </StackPanel>
                                         </Border>
