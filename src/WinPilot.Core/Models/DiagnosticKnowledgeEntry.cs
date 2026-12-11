@@ -12,4 +12,11 @@ public sealed record DiagnosticKnowledgeEntry(
     IReadOnlyList<string> Keywords,
     IReadOnlyList<string> SuggestedChecks,
     string EvidenceNote,
-    string SourceStatus = "נדרש אימות מקור חיצוני");
+    string SourceStatus = "נדרש אימות מקור חיצוני")
+{
+    public IReadOnlyList<string> Sources { get; init; } = [];
+
+    public string SourceSummary => Sources.Count == 0
+        ? SourceStatus
+        : "מקורות: " + string.Join(" · ", Sources);
+}
