@@ -26,12 +26,12 @@ public sealed class ActionPreflightService
         if (action.Availability == ActionAvailability.NotImplemented)
             return Result(ActionReadiness.NotImplemented, "הפעולה עדיין לא מומשה ב-WinPilot; לא ניתן להפעיל אותה.", false);
 
+        if (action.Availability == ActionAvailability.RequiresAdministrator && !isAdministrator)
+            return Result(ActionReadiness.AdministratorRequired, "הפעולה דורשת הרשאות מנהל. WinPilot לא יבקש הרשאה בשלב הבדיקה.", false, requiresAdministrator: true);
+
         if (action.SettingsUri is null ||
             !action.SettingsUri.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
             return Result(ActionReadiness.NotImplemented, "לא הוגדר יעד ביצוע מאושר לפעולה. היא מוצגת כפריט מתוכנן בלבד.", false);
-
-        if (action.Availability == ActionAvailability.RequiresAdministrator && !isAdministrator)
-            return Result(ActionReadiness.AdministratorRequired, "הפעולה דורשת הרשאות מנהל. WinPilot לא יבקש הרשאה בשלב הבדיקה.", false, requiresAdministrator: true);
 
         var needsConfirmation = action.RequiresConfirmation || action.Risk is ActionRisk.Moderate or ActionRisk.High or ActionRisk.Critical;
         if (needsConfirmation)
