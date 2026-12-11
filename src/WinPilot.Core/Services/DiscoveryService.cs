@@ -109,7 +109,7 @@ public sealed class DiscoveryService
         } catch {}
 
         try {
-            $items | ConvertTo-Json -Depth 4 -Compress
+            ConvertTo-Json -InputObject @($items.ToArray()) -Depth 4 -Compress
         } catch {
             '[]'
         }
