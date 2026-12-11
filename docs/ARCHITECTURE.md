@@ -1,36 +1,51 @@
 # WinPilot Architecture
 
 ## Product direction
-WinPilot is a local-first Windows control and automation application. Its interaction design follows Windows 11 Settings: light surfaces, a persistent navigation pane, restrained accent color, clear typography, compact settings cards, and consistent in-app dialogs. The interface is Hebrew and right-to-left.
+WinPilot is a local-first Windows control and automation application. Its interaction design follows Windows 11 Settings: light surfaces, a persistent navigation pane, restrained accent color, clear typography, compact settings cards, consistent controls, and in-app dialogs. The interface is Hebrew and right-to-left.
 
-The default experience is approachable; advanced capabilities are available in an explicit advanced mode.
+The default experience is approachable; advanced capabilities are available through explicit deep-discovery and advanced workflows.
 
 ## Projects
 - `WinPilot.App`: WPF desktop application and presentation layer.
-- `WinPilot.Core`: platform-independent models, catalogs, and discovery contracts.
+- `WinPilot.Core`: models, catalogs, and Windows discovery services.
 
 ## Windows discovery
 Discovery is a first-class subsystem, not a manually maintained list of settings.
 
-The initial read-only scanner gathers information from built-in Windows sources:
-- CIM/WMI inventory for OS, CPU, memory, graphics, and services.
-- PowerShell networking cmdlets for adapters and DNS.
-- Windows Firewall, TPM, and Secure Boot status.
-- Optional Windows features, startup entries, scheduled tasks, and present PnP devices.
-- Selected accessibility configuration values from the current user's registry hive.
+### Full scan
+The initial full scan gathers:
+- OS, architecture, uptime, CPU, RAM, graphics and logical disk inventory through CIM/WMI.
+- Active power plan through the read-only `powercfg /getactivescheme` query.
+- Running processes and their CPU time / working-set memory.
+- Windows services, including automatic services that are not running.
+- Network adapters and DNS configuration.
+- Firewall profiles, Microsoft Defender status, TPM, Secure Boot, and BitLocker status where available.
+- Optional Windows features, startup entries, scheduled tasks, and present Plug and Play devices.
+- Selected accessibility configuration values for the current user.
+
+### Deep scan
+Deep scan adds:
+- Values from a fixed allowlist of Explorer, desktop, personalization, accessibility, policy, and startup Registry locations.
+- One level of subkeys beneath those selected locations, with a per-location result cap.
+- Installed desktop application metadata from standard uninstall registry locations.
+- Windows capability inventory where the DISM PowerShell module is available.
+
+The scanner does not recursively dump the whole Registry and does not collect environment variable values, browser data, credentials, or personal documents.
 
 Every finding records its category, display name, observed value, source, confidence, and optional details. A scan must not change system state. Unsupported sources may be unavailable on a particular Windows edition or session; that must not be interpreted as proof that a capability does not exist.
 
 ## Hidden capabilities
-The hidden-capability catalog is separate from the live machine scan. It contains documented Settings URIs, commands, shell identifiers, accessibility features, and other advanced mechanisms that may not have a visible Settings toggle.
+The hidden-capability catalog is separate from the live machine scan. It includes:
+- Windows Settings URIs.
+- Shell namespace folders and special locations.
+- Built-in Control Panel, MMC, and diagnostic tools.
+- Accessibility keyboard shortcuts and configuration entry points.
+- PowerShell and CMD discovery commands.
+- Experimental feature tooling and Registry/policy locations.
 
-Catalog entries must eventually include:
-- Supported Windows versions and applicability checks.
-- Discovery source and documentation.
-- Risk, privilege requirements, and execution method.
-- Verification and rollback strategy where applicable.
+Catalog entries are informational until applicability and safety checks exist. Only known Settings URIs and Shell namespace links may currently be opened directly. Other commands are copied for manual review, not automatically executed.
 
-A catalog entry is not proof that the feature is present or usable on the current machine. Before offering execution, WinPilot must validate the target and explain the effect.
+Future entries should include supported Windows versions, discovery source, documentation, risk, privilege requirements, execution method, verification, and rollback strategy where applicable.
 
 ## Action model
 Every built-in or imported action must declare:
@@ -58,4 +73,4 @@ Every built-in or imported action must declare:
 - EXE: optional self-contained runner; it must not silently elevate or execute imported code.
 
 ## Current milestone
-A WPF shell styled after Windows 11 Settings, an initial hidden-capabilities catalog, and a read-only PowerShell discovery scanner. Local build and runtime validation are still required.
+A Windows Settings-inspired WPF shell, a searchable hidden-capability catalog, and full/deep read-only discovery. CI build validation is enabled; local runtime validation on a Windows desktop is still required.
