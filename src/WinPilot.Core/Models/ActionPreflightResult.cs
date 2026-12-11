@@ -8,6 +8,7 @@ public enum ActionReadiness
     NotImplemented,
     Unsupported,
     Unavailable,
+    Unknown,
     InvalidDefinition
 }
 
