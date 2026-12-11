@@ -23,6 +23,10 @@ jobs:
         shell: pwsh
         run: ./tools/Test-DiscoveryScript.ps1
 
+      - name: Validate diagnostic probe PowerShell syntax
+        shell: pwsh
+        run: ./tools/Test-DiagnosticProbeScript.ps1
+
       - name: Restore
         run: dotnet restore .\WinPilot.sln
 
