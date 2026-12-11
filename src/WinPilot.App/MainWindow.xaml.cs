@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using WinPilot.Core.Models;
 using WinPilot.Core.Services;
@@ -12,13 +14,22 @@ public partial class MainWindow : Window
 {
     private readonly DiscoveryService _discoveryService = new();
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
-    private IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
+    private readonly ICollectionView _findingsView;
+    private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
 
     public MainWindow()
     {
         InitializeComponent();
-        FindingsGrid.ItemsSource = _findings;
+
+        _findingsView = CollectionViewSource.GetDefaultView(_findings);
+        _findingsView.Filter = FilterFinding;
+        FindingsGrid.ItemsSource = _findingsView;
+
         HiddenCapabilitiesItems.ItemsSource = _allCapabilities;
+        HiddenCategoryFilter.ItemsSource = new[] { "כל הקטגוריות" }
+            .Concat(_allCapabilities.Select(item => item.Category).Distinct().OrderBy(value => value))
+            .ToList();
+        HiddenCategoryFilter.SelectedIndex = 0;
     }
 
     private void DashboardNav_Click(object sender, RoutedEventArgs e) => ShowPage(DashboardPage, "לוח הבקרה");
@@ -36,19 +47,28 @@ public partial class MainWindow : Window
         BreadcrumbText.Text = $"WinPilot  ›  {title}";
     }
 
-    private async void ScanButton_Click(object sender, RoutedEventArgs e)
+    private async void ScanButton_Click(object sender, RoutedEventArgs e) => await RunScanAsync(deepScan: false);
+
+    private async void DeepScanButton_Click(object sender, RoutedEventArgs e) => await RunScanAsync(deepScan: true);
+
+    private async Task RunScanAsync(bool deepScan)
     {
         ScanButton.IsEnabled = false;
-        ScanButton.Content = "סורק...";
-        ScanStatusText.Text = "אוסף מידע ממקורות Windows. הסריקה עשויה להימשך מעט זמן...";
+        DeepScanButton.IsEnabled = false;
+        ScanButton.Content = deepScan ? "סריקה מלאה" : "סורק...";
+        DeepScanButton.Content = deepScan ? "סורק לעומק..." : "סריקה עמוקה";
+        ScanStatusText.Text = deepScan
+            ? "סריקה עמוקה: בנוסף למידע הרגיל נבדקים גם מיקומי Registry, מדיניות, תוכנות ויכולות Windows."
+            : "אוסף מידע ממקורות Windows. הסריקה עשויה להימשך מעט זמן...";
         _findings.Clear();
 
         try
         {
-            var results = await _discoveryService.ScanAsync();
+            var results = await _discoveryService.ScanAsync(deepScan);
             foreach (var finding in results)
                 _findings.Add(finding);
 
+            _findingsView.Refresh();
             ScanStatusText.Text = $"הסריקה הסתיימה. התגלו {_findings.Count} ממצאים. הסריקה לקריאה בלבד ולא שינתה דבר במערכת.";
         }
         catch (Exception ex)
@@ -59,23 +79,71 @@ public partial class MainWindow : Window
         finally
         {
             ScanButton.IsEnabled = true;
-            ScanButton.Content = "התחל סריקה";
+            DeepScanButton.IsEnabled = true;
+            ScanButton.Content = "סריקה מלאה";
+            DeepScanButton.Content = "סריקה עמוקה";
         }
     }
 
-    private void HiddenSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    private bool FilterFinding(object item)
     {
-        if (HiddenCapabilitiesItems is null)
+        if (item is not DiscoveryFinding finding)
+            return false;
+
+        var query = FindingsSearchBox?.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(query))
+            return true;
+
+        return finding.Category.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+               finding.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+               finding.Value.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+               finding.Source.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+               finding.Details.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    private void FindingsSearchBox_TextChanged(object sender, TextChangedEventArgs e) => _findingsView.Refresh();
+
+    private void HiddenSearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshHiddenCapabilities();
+
+    private void HiddenCategoryFilter_SelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshHiddenCapabilities();
+
+    private void RefreshHiddenCapabilities()
+    {
+        if (HiddenCapabilitiesItems is null || HiddenCategoryFilter is null || HiddenSearchBox is null)
             return;
 
         var query = HiddenSearchBox.Text.Trim();
-        HiddenCapabilitiesItems.ItemsSource = string.IsNullOrWhiteSpace(query)
-            ? _allCapabilities
-            : _allCapabilities.Where(item =>
-                item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                item.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                item.Category.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                item.Mechanism.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        var category = HiddenCategoryFilter.SelectedItem as string;
+
+        HiddenCapabilitiesItems.ItemsSource = _allCapabilities.Where(item =>
+            (string.IsNullOrWhiteSpace(category) || category == "כל הקטגוריות" || item.Category == category) &&
+            (string.IsNullOrWhiteSpace(query) ||
+             item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+             item.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+             item.Category.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+             item.Mechanism.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+             item.CommandOrUri.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
+            .ToList();
+    }
+
+    private void OpenCapability_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string target } || string.IsNullOrWhiteSpace(target))
+            return;
+
+        try
+        {
+            if (target.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
+                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            else if (target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase))
+                Process.Start(new ProcessStartInfo("explorer.exe", target) { UseShellExecute = true });
+            else
+                ShowThemedDialog("לא ניתן לפתוח ישירות", "הפריט הזה הוא פקודה או קיצור מקשים. אפשר להעתיק אותו ולהפעיל באופן ידני.");
+        }
+        catch (Exception ex)
+        {
+            ShowThemedDialog("לא ניתן לפתוח את היכולת", ex.Message);
+        }
     }
 
     private void CopyCapability_Click(object sender, RoutedEventArgs e)
@@ -85,7 +153,7 @@ public partial class MainWindow : Window
             try
             {
                 Clipboard.SetText(value);
-                ScanStatusText.Text = "הפקודה או הקישור הועתקו ללוח.";
+                BreadcrumbText.Text = "WinPilot  ›  הועתק ללוח";
             }
             catch (Exception ex)
             {
