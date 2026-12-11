@@ -1,0 +1,178 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using WinPilot.Core.Models;
+
+namespace WinPilot.Core.Services;
+
+/// <summary>
+/// Runs bounded, read-only Windows checks for selected diagnostic patterns.
+/// It never changes settings, disables components, or applies repairs.
+/// </summary>
+public sealed class DiagnosticProbeService
+{
+    private const string Script = """
+        $ErrorActionPreference = 'SilentlyContinue'
+        $id = '__CHECK_ID__'
+        $items = [System.Collections.Generic.List[object]]::new()
+        function Add-Evidence([string]$title,[string]$status,[string]$details,[string]$source,[string]$confidence='בינונית') {
+            $items.Add([pscustomobject]@{ Title=$title; Status=$status; Details=$details; Source=$source; Confidence=$confidence }) | Out-Null
+        }
+
+        switch ($id) {
+            'explorer.apk-icons' {
+                $assoc = cmd.exe /c 'assoc .apk' 2>$null
+                Add-Evidence 'שיוך סיומת APK' $(if($assoc){'נמצא'}else{'לא נמצא'}) ([string]$assoc) 'assoc .apk'
+                $progId = if ($assoc -match '=(.+)$') { $Matches[1].Trim() } else { $null }
+                if ($progId) {
+                    $open = Get-ItemProperty -LiteralPath ('Registry::HKEY_CLASSES_ROOT\' + $progId) -ErrorAction SilentlyContinue
+                    Add-Evidence 'ProgID של APK' $progId ([string]$open.'(default)') 'HKEY_CLASSES_ROOT'
+                }
+                $handlerRoots = @(
+                    'Registry::HKEY_CLASSES_ROOT\*\shellex\IconHandler',
+                    'Registry::HKEY_CLASSES_ROOT\SystemFileAssociations\.apk\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\.apk\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\CLSID'
+                )
+                foreach($root in $handlerRoots[0..2]) {
+                    if(Test-Path -LiteralPath $root) {
+                        Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object {
+                            Add-Evidence 'רכיב Shell רשום' $_.PSChildName $_.Name $root 'בינונית'
+                        }
+                    } else { Add-Evidence 'מיקום Handler' 'לא קיים' $root 'Registry' 'גבוהה' }
+                }
+                $iconKey = 'Registry::HKEY_CLASSES_ROOT\' + $(if($progId){$progId}else{'.apk'}) + '\DefaultIcon'
+                if(Test-Path -LiteralPath $iconKey) {
+                    $defaultIcon = Get-ItemProperty -LiteralPath $iconKey
+                    Add-Evidence 'DefaultIcon' 'נמצא' ([string]$defaultIcon.'(default)') $iconKey 'גבוהה'
+                } else { Add-Evidence 'DefaultIcon' 'לא נמצא' $iconKey 'Registry' 'בינונית' }
+                $shellApps = Get-ChildItem 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved' -ErrorAction SilentlyContinue
+                foreach($item in ($shellApps | Select-Object -First 40)) {
+                    $name = (Get-ItemProperty -LiteralPath $item.PSPath).'(default)'
+                    if($name) { Add-Evidence 'Shell Extension מאושרת' $item.PSChildName ([string]$name) 'Shell Extensions Approved' 'נמוכה' }
+                }
+                Add-Evidence 'הערת אבחון' 'נדרש אימות' 'רישום Handler אינו מוכיח שהוא פעיל או גורם לתקלה. נדרשת הצלבה עם אירועי Explorer ובדיקה מבוקרת.' 'WinPilot' 'גבוהה'
+            }
+            'explorer.hangs' {
+                $since = (Get-Date).AddDays(-7)
+                $events = Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$since; Id=1000,1001,1002} -MaxEvents 100 |
+                    Where-Object { $_.Message -match 'explorer.exe|Windows Explorer' } | Select-Object -First 20
+                foreach($event in $events) {
+                    $msg = ($event.Message -replace '\s+',' ').Trim()
+                    if($msg.Length -gt 500){$msg=$msg.Substring(0,500)}
+                    Add-Evidence 'אירוע Explorer מהשבוע האחרון' ("Event " + $event.Id) $msg 'Application Event Log' 'גבוהה'
+                }
+                if(-not $events){Add-Evidence 'אירועי Explorer' 'לא נמצאו אירועים תואמים' 'לא נמצאו אירועי 1000/1001/1002 תואמים בשבעת הימים האחרונים.' 'Application Event Log' 'בינונית'}
+                $proc = Get-Process explorer -ErrorAction SilentlyContinue
+                foreach($p in $proc){Add-Evidence 'תהליך Explorer' 'פעיל' ("PID $($p.Id), RAM {0:N0} MB" -f ($p.WorkingSet64/1MB)) 'Get-Process' 'גבוהה'}
+            }
+            'system.memory-pressure' {
+                $os=Get-CimInstance Win32_OperatingSystem
+                $cs=Get-CimInstance Win32_ComputerSystem
+                $free=[math]::Round($os.FreePhysicalMemory/1MB,2)
+                $total=[math]::Round($cs.TotalPhysicalMemory/1GB,2)
+                $pct=if($total -gt 0){[math]::Round(($free/($total*1024))*100,1)}else{0}
+                Add-Evidence 'זיכרון פיזי פנוי' "$free GB" "מתוך $total GB RAM · כ-$pct% פנוי" 'Win32_OperatingSystem' 'גבוהה'
+                Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 12 | ForEach-Object {
+                    Add-Evidence 'תהליך עתיר זיכרון' $_.ProcessName ("PID $($_.Id) · {0:N0} MB" -f ($_.WorkingSet64/1MB)) 'Get-Process' 'גבוהה'
+                }
+                $counter=Get-Counter '\Memory\Committed Bytes' -ErrorAction SilentlyContinue
+                if($counter){Add-Evidence 'זיכרון מחויב' 'נמדד' ("{0:N0} MB" -f ($counter.CounterSamples[0].CookedValue/1MB)) 'Performance Counter' 'בינונית'}
+            }
+            'storage.low-space' {
+                Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
+                    $free=if($_.Size -gt 0){[math]::Round($_.FreeSpace/1GB,2)}else{0}
+                    $pct=if($_.Size -gt 0){[math]::Round(100*$_.FreeSpace/$_.Size,1)}else{0}
+                    Add-Evidence "נפח פנוי $($_.DeviceID)" "$free GB" "$pct% פנוי מתוך $([math]::Round($_.Size/1GB,1)) GB" 'Win32_LogicalDisk' 'גבוהה'
+                }
+                Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddDays(-7)} -MaxEvents 100 |
+                    Where-Object { $_.ProviderName -match 'disk|storahci|stornvme|Ntfs' -and $_.Level -le 3 } | Select-Object -First 10 |
+                    ForEach-Object { Add-Evidence 'אירוע אחסון' ("Event $($_.Id)") (($_.Message -replace '\s+',' ').Substring(0,[math]::Min(350,($_.Message -replace '\s+',' ').Length))) 'System Event Log' 'בינונית' }
+            }
+            'network.dns-resolution' {
+                Get-DnsClientServerAddress | Where-Object {$_.ServerAddresses.Count -gt 0} | ForEach-Object {
+                    Add-Evidence "שרתי DNS · $($_.InterfaceAlias)" 'מוגדרים' ($_.ServerAddresses -join ', ') 'Get-DnsClientServerAddress' 'גבוהה'
+                }
+                foreach($hostName in @('www.microsoft.com','github.com')) {
+                    try {
+                        $resolved=[System.Net.Dns]::GetHostAddresses($hostName) | Select-Object -First 2
+                        Add-Evidence "בדיקת DNS · $hostName" 'הצליח' (($resolved.IPAddressToString) -join ', ') 'System.Net.Dns' 'גבוהה'
+                    } catch { Add-Evidence "בדיקת DNS · $hostName" 'נכשל' $_.Exception.Message 'System.Net.Dns' 'גבוהה' }
+                }
+            }
+            'app.crashes' {
+                $since=(Get-Date).AddDays(-7)
+                $events=Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=$since;Id=1000,1001,1002} -MaxEvents 100
+                foreach($event in ($events | Select-Object -First 30)) {
+                    $msg=($event.Message -replace '\s+',' ').Trim()
+                    if($msg.Length -gt 500){$msg=$msg.Substring(0,500)}
+                    Add-Evidence 'אירוע שגיאה ביישום' ("Event $($event.Id) · $($event.TimeCreated)") $msg 'Application Event Log' 'גבוהה'
+                }
+                if(-not $events){Add-Evidence 'אירועי יישומים' 'לא נמצאו אירועים' 'לא נמצאו אירועי Application Error/Hang בשבעת הימים האחרונים.' 'Application Event Log' 'בינונית'}
+            }
+            'windows.update-failures' {
+                $services=@('wuauserv','BITS','cryptsvc','UsoSvc')
+                foreach($name in $services){$svc=Get-Service -Name $name -ErrorAction SilentlyContinue; if($svc){Add-Evidence "שירות $name" ([string]$svc.Status) $svc.StartType 'Get-Service' 'גבוהה'}}
+                $events=Get-WinEvent -FilterHashtable @{LogName='System';StartTime=(Get-Date).AddDays(-14)} -MaxEvents 150 |
+                    Where-Object {$_.ProviderName -match 'WindowsUpdateClient|Service Control Manager'} | Select-Object -First 25
+                foreach($event in $events){$msg=($event.Message -replace '\s+',' ').Trim(); if($msg.Length -gt 450){$msg=$msg.Substring(0,450)}; Add-Evidence 'אירוע עדכון/שירות' ("Event $($event.Id) · $($event.TimeCreated)") $msg $event.ProviderName 'בינונית'}
+                $os=Get-CimInstance Win32_OperatingSystem
+                Add-Evidence 'גרסת Windows' "$($os.Caption) · Build $($os.BuildNumber)" $os.Version 'Win32_OperatingSystem' 'גבוהה'
+            }
+            'windows.system-file-corruption' {
+                $dism=Start-Process -FilePath 'dism.exe' -ArgumentList '/Online','/Cleanup-Image','/CheckHealth' -Wait -PassThru -WindowStyle Hidden -RedirectStandardOutput ([IO.Path]::GetTempFileName()) -RedirectStandardError ([IO.Path]::GetTempFileName())
+                Add-Evidence 'DISM CheckHealth' ("Exit code $($dism.ExitCode)") 'בדיקת מצב רכיבי Windows בלבד; לא בוצע תיקון.' 'DISM' 'בינונית'
+                $sfc=Get-Command sfc.exe -ErrorAction SilentlyContinue
+                Add-Evidence 'System File Checker' $(if($sfc){'זמין'}else{'לא נמצא'}) 'זוהה כלי SFC. לא בוצעה סריקת תיקון.' 'sfc.exe' 'גבוהה'
+            }
+        }
+        ConvertTo-Json -InputObject @($items.ToArray()) -Depth 4 -Compress
+        """;
+
+    private static readonly HashSet<string> AllowedIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "explorer.apk-icons", "explorer.hangs", "system.memory-pressure",
+        "storage.low-space", "network.dns-resolution", "app.crashes",
+        "windows.update-failures", "windows.system-file-corruption"
+    };
+
+    public async Task<DiagnosticEvidenceReport> RunAsync(string diagnosticId, CancellationToken cancellationToken = default)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("בדיקות אבחון זמינות ב-Windows בלבד.");
+        if (!AllowedIds.Contains(diagnosticId))
+            throw new ArgumentException("סוג האבחון אינו מאושר.", nameof(diagnosticId));
+
+        var script = Script.Replace("__CHECK_ID__", diagnosticId, StringComparison.Ordinal);
+        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            Arguments = $"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}",
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+
+        using var process = new Process { StartInfo = startInfo };
+        process.Start();
+        var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(45));
+        try { await process.WaitForExitAsync(timeout.Token); }
+        catch (OperationCanceledException) { try { process.Kill(true); } catch {} throw; }
+
+        var output = await outputTask;
+        var error = await errorTask;
+        if (process.ExitCode != 0 && string.IsNullOrWhiteSpace(output))
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? "בדיקת האבחון נכשלה." : error.Trim());
+
+        var evidence = string.IsNullOrWhiteSpace(output)
+            ? []
+            : JsonSerializer.Deserialize<List<DiagnosticEvidence>>(output,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+        return new DiagnosticEvidenceReport(diagnosticId, DateTimeOffset.Now, evidence);
+    }
+}
