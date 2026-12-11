@@ -2,7 +2,7 @@
 
 **WinPilot** is a local-first Windows control, discovery, and automation center.
 
-The goal is to bring visible Windows settings, hidden capabilities, system tools, reusable actions, shortcuts, and multi-step automations into one application. The Hebrew right-to-left interface is designed to feel familiar to Windows 11 Settings.
+The goal is to bring visible Windows settings, hidden capabilities, system tools, reusable actions, shortcuts, and multi-step automations into one application. The Hebrew right-to-left interface follows the visual language of Windows 11 Settings, including navigation, cards, controls, and dialogs.
 
 ## Current status
 
@@ -10,12 +10,14 @@ The goal is to bring visible Windows settings, hidden capabilities, system tools
 
 The repository currently contains:
 - A .NET 10 WPF solution and a separate core library.
-- A Windows Settings-inspired light interface with Hebrew RTL navigation.
-- A first read-only Windows discovery scanner using built-in PowerShell and Windows inventory sources.
-- An initial catalog of hidden capabilities, Settings URIs, accessibility-related features, and system commands.
-- Architecture and execution-safety guidelines.
+- A Windows Settings-inspired light interface with Hebrew RTL navigation and shared control styling.
+- A read-only Windows discovery scanner with full and deep scan modes.
+- System inventory for OS, CPU, RAM, graphics, storage, power plan, processes, services, network, firewall, Defender, TPM, Secure Boot, BitLocker, startup entries, scheduled tasks, optional features, and Plug and Play devices.
+- Deep inspection of selected Registry and policy locations, installed desktop applications, and Windows capabilities.
+- A searchable hidden-capability catalog covering Settings URIs, Shell namespace folders, Control Panel and MMC tools, accessibility shortcuts, PowerShell commands, and experimental feature tooling.
+- Safe direct opening for Settings and Shell namespace links; command entries are copied for manual review rather than executed automatically.
 
-The scanner has not yet been validated on a local Windows machine. The action engine, full automation builder, WPA package format, and standalone export remain planned work.
+The scanner has not yet been validated on a local Windows machine. Some Windows sources depend on edition, installed modules, privileges, and firmware mode. The action engine, full automation builder, WPA package format, and standalone export remain planned work.
 
 ## Requirements
 
@@ -35,15 +37,21 @@ dotnet run --project .\src\WinPilot.App\WinPilot.App.csproj
 
 ## Project layout
 
-- `src/WinPilot.App` — WPF desktop application and presentation layer.
-- `src/WinPilot.Core` — action models, hidden-capability catalog, and discovery service.
+- `src/WinPilot.App` — WPF application, navigation, and Windows Settings-inspired presentation.
+- `src/WinPilot.Core/Models` — discovery findings, action definitions, and hidden-capability metadata.
+- `src/WinPilot.Core/Services/DiscoveryService.cs` — read-only Windows discovery using PowerShell and built-in inventory sources.
+- `src/WinPilot.Core/Models/HiddenCapability.cs` — initial hidden-capability catalog.
 - `docs/ARCHITECTURE.md` — architecture and execution-safety principles.
 
 ## Discovery and safety
 
 - Discovery is read-only and must not change system state.
-- Windows editions and sessions expose different commands and capabilities; an unavailable source is not proof that a feature does not exist.
+- Deep scan reads only selected Registry and policy locations; it does not recursively dump the entire Registry.
+- The scanner avoids collecting environment variable values and does not read personal files or browser data.
+- Windows editions and sessions expose different commands and capabilities; an unavailable source is not proof that a capability does not exist.
 - Hidden-capability catalog entries are not automatically assumed to work on every machine.
+- Commands are shown or copied for review; they are not silently executed.
+- Direct opening is currently limited to known Settings URIs and Shell namespace links from the built-in catalog.
 - Privileged or destructive actions must show what they will change and request confirmation.
 - Elevation should be requested only for the specific operation that needs it.
 - Results should be verified, not inferred only from a process exit code.
