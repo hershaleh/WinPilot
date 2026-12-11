@@ -66,7 +66,6 @@ Check("unrelated description does not produce random diagnoses",
 Check("blank diagnostic description returns no matches",
     diagnostics.AnalyzeDescription("   ", DiagnosticKnowledgeCatalog.All).Count == 0);
 
-Console.WriteLine($"All {passed} preflight/advisor/diagnostic checks passed.");
 
 var probeService = new DiagnosticProbeService();
 foreach (var id in new[]
@@ -80,3 +79,4 @@ foreach (var id in new[]
     Check($"diagnostic probe is registered: {id}", probeService.Supports(id));
 Check("unknown diagnostic probe is rejected", !probeService.Supports("unknown.diagnostic"));
 
+Console.WriteLine($"All {passed} preflight/advisor/diagnostic checks passed.");
