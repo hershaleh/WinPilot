@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Security.Principal;
 using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
@@ -284,6 +285,23 @@ public partial class MainWindow : Window
         }
     }
 
+    private static bool IsRunningAsAdministrator()
+    {
+        if (!OperatingSystem.IsWindows())
+            return false;
+
+        try
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            // If the current token cannot be inspected, fail closed.
+            return false;
+        }
+    }
+
     private void RunAction_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string actionId })
@@ -295,7 +313,7 @@ public partial class MainWindow : Window
         if (action is null)
             return;
 
-        var preflight = _preflightService.Evaluate(action, isAdministrator: false);
+        var preflight = _preflightService.Evaluate(action, IsRunningAsAdministrator());
         if (!preflight.CanProceed || preflight.RequiresConfirmation)
         {
             ShowThemedDialog("הפעולה אינה מוכנה להפעלה", preflight.Message);
