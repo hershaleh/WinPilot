@@ -1,0 +1,17 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Local data
+data/
+logs/
+*.db
+*.db-shm
+*.db-wal
+
+# IDE
+.idea/
