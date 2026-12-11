@@ -1,0 +1,57 @@
+using WinPilot.Core.Models;
+using WinPilot.Core.Services;
+
+var preflight = new ActionPreflightService();
+var advisor = new FindingActionAdvisor();
+var passed = 0;
+
+void Check(string name, bool condition)
+{
+    if (!condition)
+        throw new InvalidOperationException($"FAILED: {name}");
+    passed++;
+    Console.WriteLine($"PASS: {name}");
+}
+
+var safeSettings = new ActionDefinition(
+    "test.display", "Display", "Open display settings", "Display",
+    ActionRisk.ReadOnly, ActionAvailability.Available, "ms-settings:display");
+
+var safeResult = preflight.Evaluate(safeSettings, isAdministrator: false);
+Check("approved read-only Settings URI is ready", safeResult.Readiness == ActionReadiness.Ready && safeResult.CanProceed);
+
+var unapprovedUri = safeSettings with { SettingsUri = "ms-settings:unknown-page" };
+var unapprovedResult = preflight.Evaluate(unapprovedUri, isAdministrator: false);
+Check("unapproved Settings URI is blocked", unapprovedResult.Readiness == ActionReadiness.NotImplemented && !unapprovedResult.CanProceed);
+
+var unknown = safeSettings with { Availability = ActionAvailability.Unknown };
+var unknownResult = preflight.Evaluate(unknown, isAdministrator: false);
+Check("unknown availability fails closed", unknownResult.Readiness == ActionReadiness.Unknown && !unknownResult.CanProceed);
+
+var planned = safeSettings with { Availability = ActionAvailability.NotImplemented };
+var plannedResult = preflight.Evaluate(planned, isAdministrator: false);
+Check("not implemented action is blocked", plannedResult.Readiness == ActionReadiness.NotImplemented && !plannedResult.CanProceed);
+
+var adminOnly = safeSettings with { Availability = ActionAvailability.RequiresAdministrator };
+var adminResult = preflight.Evaluate(adminOnly, isAdministrator: false);
+Check("administrator requirement is reported before target validation",
+    adminResult.Readiness == ActionReadiness.AdministratorRequired && adminResult.RequiresAdministrator && !adminResult.CanProceed);
+
+var risky = safeSettings with { Risk = ActionRisk.High };
+var riskyResult = preflight.Evaluate(risky, isAdministrator: false);
+Check("high-risk action requires confirmation", riskyResult.Readiness == ActionReadiness.ConfirmationRequired && riskyResult.RequiresConfirmation && !riskyResult.CanProceed);
+
+var findings = new[]
+{
+    new DiscoveryFinding("שירותים", "Spooler", "Running", "Get-Service", "High"),
+    new DiscoveryFinding("רשת", "DNS", "1.1.1.1", "Get-DnsClientServerAddress", "High")
+};
+var suggestions = advisor.GetSuggestions(findings);
+Check("advisor suggests service and network inspection",
+    suggestions.Any(x => x.Id == "inspect.services") && suggestions.Any(x => x.Id == "inspect.network"));
+Check("advisor returns unique suggestion IDs",
+    suggestions.Select(x => x.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() == suggestions.Count);
+
+Check("empty discovery produces no suggestions", advisor.GetSuggestions([]).Count == 0);
+
+Console.WriteLine($"All {passed} preflight/advisor checks passed.");
