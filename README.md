@@ -17,8 +17,9 @@ The repository currently contains:
 - A searchable hidden-capability catalog covering Settings URIs, Shell namespace folders, Control Panel and MMC tools, accessibility shortcuts, PowerShell commands, and experimental feature tooling.
 - Safe direct opening for Settings and Shell namespace links; command entries are copied for manual review rather than executed automatically.
 - Search and category filters for hidden capabilities, plus searchable scan results and local JSON export.
+- Discovery-based, read-only action suggestions and a preflight readiness layer that distinguishes ready navigation actions from planned, unavailable, unsupported, and administrator-restricted actions.
 
-The scanner has not yet been validated on a local Windows machine. Some Windows sources depend on edition, installed modules, privileges, and firmware mode. The action engine, full automation builder, WPA package format, and standalone export remain planned work.
+The scanner has not yet been validated on a local Windows machine. Some Windows sources depend on edition, installed modules, privileges, and firmware mode. The current preflight layer checks action metadata only; it does not execute system-changing actions or request elevation. The full action engine, automation builder, WPA package format, and standalone export remain planned work.
 
 ## Requirements
 
