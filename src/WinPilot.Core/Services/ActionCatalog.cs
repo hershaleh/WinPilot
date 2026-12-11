@@ -39,7 +39,7 @@ public static class ActionCatalog
             "ניקוי מטמון DNS המקומי. יתווסף מנגנון ביצוע מאובטח בשלב הבא.",
             "רשת",
             ActionRisk.Low,
-            ActionAvailability.Available,
+            ActionAvailability.NotImplemented,
             RequiresConfirmation: true),
         new(
             "system.restart-explorer",
