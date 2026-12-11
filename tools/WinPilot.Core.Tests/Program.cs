@@ -67,3 +67,16 @@ Check("blank diagnostic description returns no matches",
     diagnostics.AnalyzeDescription("   ", DiagnosticKnowledgeCatalog.All).Count == 0);
 
 Console.WriteLine($"All {passed} preflight/advisor/diagnostic checks passed.");
+
+var probeService = new DiagnosticProbeService();
+foreach (var id in new[]
+{
+    "explorer.apk-icons", "explorer.hangs", "system.memory-pressure", "storage.low-space",
+    "network.dns-resolution", "app.crashes", "windows.update-failures", "windows.system-file-corruption",
+    "device.bluetooth", "device.audio", "device.printer", "device.camera", "system.blue-screen",
+    "system.startup-slow", "system.device-errors", "system.search", "system.shutdown",
+    "security.defender", "system.activation", "network.wifi", "system.app-compatibility", "network.firewall"
+})
+    Check($"diagnostic probe is registered: {id}", probeService.Supports(id));
+Check("unknown diagnostic probe is rejected", !probeService.Supports("unknown.diagnostic"));
+
