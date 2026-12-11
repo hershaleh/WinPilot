@@ -115,6 +115,7 @@ public partial class MainWindow : Window
     {
         DashboardPage.Visibility = Visibility.Collapsed;
         DiscoveryPage.Visibility = Visibility.Collapsed;
+        DiagnosticPage.Visibility = Visibility.Collapsed;
         HiddenPage.Visibility = Visibility.Collapsed;
         page.Visibility = Visibility.Visible;
         BreadcrumbText.Text = $"WinPilot  ›  {title}";
