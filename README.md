@@ -18,6 +18,8 @@ The repository currently contains:
 - Safe direct opening for Settings and Shell namespace links; command entries are copied for manual review rather than executed automatically.
 - Search and category filters for hidden capabilities, plus searchable scan results and local JSON export.
 - Discovery-based, read-only action suggestions and a preflight readiness layer that distinguishes ready navigation actions from planned, unavailable, unsupported, and administrator-restricted actions.
+- An initial Hebrew diagnostics page with deterministic offline text matching, a curated starter catalog of Windows problem patterns, ranked matches, suggested investigation checks, and Microsoft documentation references for Explorer Shell extensions and Windows Error Reporting.
+- Optional-AI architecture direction: the current diagnostic flow does not require a model, make network calls, execute diagnostic checks, or apply repairs. It only matches descriptions to knowledge patterns; evidence collection and repair workflows are future milestones.
 
 The scanner has not yet been validated on a local Windows machine. Some Windows sources depend on edition, installed modules, privileges, and firmware mode. The current preflight layer checks action metadata and detects whether WinPilot is already running elevated; it does not execute system-changing actions or request elevation. The full action engine, automation builder, WPA package format, and standalone export remain planned work.
 
@@ -37,7 +39,7 @@ dotnet build .\WinPilot.sln -c Release
 dotnet run --project .\src\WinPilot.App\WinPilot.App.csproj
 ```
 
-Run the core safety regression checks:
+Run the core safety and diagnostic matching regression checks:
 
 ```powershell
 dotnet run --project .\tools\WinPilot.Core.Tests\WinPilot.Core.Tests.csproj --configuration Release
@@ -48,6 +50,8 @@ dotnet run --project .\tools\WinPilot.Core.Tests\WinPilot.Core.Tests.csproj --co
 - `src/WinPilot.App` — WPF application, navigation, and Windows Settings-inspired presentation.
 - `src/WinPilot.Core/Models` — discovery findings, action definitions, and hidden-capability metadata.
 - `src/WinPilot.Core/Services/DiscoveryService.cs` — read-only Windows discovery using PowerShell and built-in inventory sources.
+- `src/WinPilot.Core/Services/DiagnosticKnowledgeCatalog.cs` — starter offline diagnostic knowledge.
+- `src/WinPilot.Core/Services/DiagnosticTextMatcher.cs` — lightweight Hebrew/English keyword and alias matching without AI.
 - `src/WinPilot.Core/Models/HiddenCapability.cs` — initial hidden-capability catalog.
 - `docs/ARCHITECTURE.md` — architecture and execution-safety principles.
 
