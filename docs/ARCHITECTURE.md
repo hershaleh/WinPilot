@@ -49,6 +49,13 @@ Future entries should include supported Windows versions, discovery source, docu
 
 Discovery results can produce read-only navigation suggestions. Suggestions are advisory and must not be treated as proof of a fault or as authorization to change system state.
 
+## Diagnostics and knowledge matching
+The diagnostics page accepts a free-form Hebrew or English problem description and searches a curated offline catalog. The first implementation uses deterministic token matching, curated aliases, symptom terms, and ranked matches; it does not require a local model, API key, network access, or background process.
+
+Each knowledge entry stores a stable ID, category, description, symptoms, keywords, suggested investigation checks, an evidence note, and optional source references. A text match is only a lead: it is not proof that a fault exists. The current UI does not yet execute those checks or apply repairs. The next stages are to research and curate source-backed cases, add read-only evidence collectors, validate findings against the current machine, and only then expose approved repair actions.
+
+The knowledge catalog must distinguish documented facts from community reports, record supported Windows versions and source dates, and avoid copying unverified commands into executable actions. A local semantic embedding model and optional local/API LLM can later improve interpretation, but the deterministic path must remain fully functional without AI.
+
 ## Action model
 Every built-in or imported action must declare:
 - Stable ID, name, description and category.
