@@ -210,6 +210,8 @@ public sealed class DiagnosticProbeService
         "network.wifi", "system.app-compatibility", "network.firewall"
     };
 
+    public bool Supports(string diagnosticId) => AllowedIds.Contains(diagnosticId);
+
     public async Task<DiagnosticEvidenceReport> RunAsync(string diagnosticId, CancellationToken cancellationToken = default)
     {
         if (!OperatingSystem.IsWindows())
