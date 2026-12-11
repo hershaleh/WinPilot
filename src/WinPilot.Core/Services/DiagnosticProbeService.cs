@@ -41,48 +41,62 @@ public sealed class DiagnosticProbeService
                         }
                     } else { Add-Evidence 'מיקום Handler' 'לא קיים' $root 'Registry' 'גבוהה' }
                 }
-                $handlerKeys = @(
-                    'Registry::HKEY_CLASSES_ROOT\.apk\shellex\IconHandler',
-                    'Registry::HKEY_CLASSES_ROOT\' + $(if($progId){$progId}else{'.apk'}) + '\shellex\IconHandler',
-                    'Registry::HKEY_CLASSES_ROOT\SystemFileAssociations\.apk\shellex\IconHandler',
-                    'Registry::HKEY_CLASSES_ROOT\*\shellex\IconHandler',
-                    'Registry::HKEY_CLASSES_ROOT\AllFilesystemObjects\shellex\IconHandler'
+                $handlerParents = @(
+                    'Registry::HKEY_CLASSES_ROOT\\.apk\\shellex',
+                    ('Registry::HKEY_CLASSES_ROOT\\' + $(if($progId){$progId}else{'.apk'}) + '\\shellex'),
+                    'Registry::HKEY_CLASSES_ROOT\\SystemFileAssociations\\.apk\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\*\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\AllFilesystemObjects\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\Directory\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\Folder\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\Drive\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\Directory\\Background\\shellex',
+                    'Registry::HKEY_CLASSES_ROOT\\SystemFileAssociations\\.exe\\shellex'
                 )
+                $handlerKeys = [System.Collections.Generic.List[string]]::new()
+                foreach($parent in $handlerParents) {
+                    if(Test-Path -LiteralPath $parent) {
+                        foreach($child in (Get-ChildItem -LiteralPath $parent -ErrorAction SilentlyContinue | Select-Object -First 80)) {
+                            $handlerKeys.Add($child.PSPath)
+                            foreach($nested in (Get-ChildItem -LiteralPath $child.PSPath -ErrorAction SilentlyContinue | Select-Object -First 40)) {
+                                $handlerKeys.Add($nested.PSPath)
+                            }
+                        }
+                    }
+                }
                 $seenClsids = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
                 foreach($handlerKey in $handlerKeys) {
-                    if(Test-Path -LiteralPath $handlerKey) {
-                        $handler = Get-ItemProperty -LiteralPath $handlerKey -ErrorAction SilentlyContinue
-                        $clsid = [string]$handler.'(default)'
-                        if($clsid -match '^\{[0-9A-Fa-f-]{36}\}$' -and $seenClsids.Add($clsid)) {
-                            $serverKey = 'Registry::HKEY_CLASSES_ROOT\CLSID\' + $clsid + '\InprocServer32'
-                            $server = Get-ItemProperty -LiteralPath $serverKey -ErrorAction SilentlyContinue
-                            $rawDll = [string]$server.'(default)'
-                            if($rawDll) {
-                                $dllPath = [Environment]::ExpandEnvironmentVariables(($rawDll -replace '^"(.+?)".*$','$1'))
-                                $file = Get-Item -LiteralPath $dllPath -ErrorAction SilentlyContinue
-                                $version = if($file){$file.VersionInfo}else{$null}
-                                $signature = if($file){Get-AuthenticodeSignature -LiteralPath $dllPath -ErrorAction SilentlyContinue}else{$null}
-                                $publisher = if($version -and $version.CompanyName){$version.CompanyName}elseif($signature -and $signature.SignerCertificate){$signature.SignerCertificate.Subject}else{'לא זוהה'}
-                                $product = if($version -and $version.ProductName){$version.ProductName}else{'לא זוהה'}
-                                $owner = 'לא זוהה'
-                                if($file) {
-                                    $uninstallRoots = @('Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall','Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall','Registry::HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')
-                                    foreach($uninstallRoot in $uninstallRoots) {
-                                        foreach($appKey in (Get-ChildItem -LiteralPath $uninstallRoot -ErrorAction SilentlyContinue)) {
-                                            $app = Get-ItemProperty -LiteralPath $appKey.PSPath -ErrorAction SilentlyContinue
-                                            $installRoot = if($app.InstallLocation){([string]$app.InstallLocation).TrimEnd([char[]]@('\','/'))}else{$null}
-                                            if($app.DisplayName -and $installRoot -and ($dllPath.Equals($installRoot,[System.StringComparison]::OrdinalIgnoreCase) -or $dllPath.StartsWith($installRoot + '\',[System.StringComparison]::OrdinalIgnoreCase))) {
-                                                $owner = [string]$app.DisplayName
-                                                break
-                                            }
+                    $handler = Get-ItemProperty -LiteralPath $handlerKey -ErrorAction SilentlyContinue
+                    $clsid = [string]$handler.'(default)'
+                    if($clsid -match '^\\{[0-9A-Fa-f-]{36}\\}$' -and $seenClsids.Add($clsid)) {
+                        $serverKey = 'Registry::HKEY_CLASSES_ROOT\\CLSID\\' + $clsid + '\\InprocServer32'
+                        $server = Get-ItemProperty -LiteralPath $serverKey -ErrorAction SilentlyContinue
+                        $rawDll = [string]$server.'(default)'
+                        if($rawDll) {
+                            $dllPath = [Environment]::ExpandEnvironmentVariables(($rawDll -replace '^"(.+?)".*$','$1'))
+                            $file = Get-Item -LiteralPath $dllPath -ErrorAction SilentlyContinue
+                            $version = if($file){$file.VersionInfo}else{$null}
+                            $signature = if($file){Get-AuthenticodeSignature -LiteralPath $dllPath -ErrorAction SilentlyContinue}else{$null}
+                            $publisher = if($version -and $version.CompanyName){$version.CompanyName}elseif($signature -and $signature.SignerCertificate){$signature.SignerCertificate.Subject}else{'לא זוהה'}
+                            $product = if($version -and $version.ProductName){$version.ProductName}else{'לא זוהה'}
+                            $owner = 'לא זוהה'
+                            if($file) {
+                                $uninstallRoots = @('Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall','Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall','Registry::HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall')
+                                foreach($uninstallRoot in $uninstallRoots) {
+                                    foreach($appKey in (Get-ChildItem -LiteralPath $uninstallRoot -ErrorAction SilentlyContinue)) {
+                                        $app = Get-ItemProperty -LiteralPath $appKey.PSPath -ErrorAction SilentlyContinue
+                                        $installRoot = if($app.InstallLocation){([string]$app.InstallLocation).TrimEnd([char[]]@('\\','/'))}else{$null}
+                                        if($app.DisplayName -and $installRoot -and ($dllPath.Equals($installRoot,[System.StringComparison]::OrdinalIgnoreCase) -or $dllPath.StartsWith($installRoot + '\\',[System.StringComparison]::OrdinalIgnoreCase))) {
+                                            $owner = [string]$app.DisplayName
+                                            break
                                         }
-                                        if($owner -ne 'לא זוהה'){break}
                                     }
+                                    if($owner -ne 'לא זוהה'){break}
                                 }
-                                Add-Evidence 'Shell IconHandler — רכיב DLL' $clsid ("מיקום: $handlerKey · DLL: $dllPath · מוצר: $product · מפרסם: $publisher · תוכנה משויכת: $owner · גרסה: $($version.FileVersion) · חתימה: $($signature.Status)") 'Registry CLSID / file metadata / Authenticode / Uninstall registry' 'בינונית'
-                            } else {
-                                Add-Evidence 'Shell IconHandler — CLSID' $clsid ("לא נמצא InprocServer32 · מיקום: $handlerKey") 'Registry CLSID' 'בינונית'
                             }
+                            Add-Evidence 'רכיב Shell — DLL' $clsid ("מיקום: $handlerKey · DLL: $dllPath · מוצר: $product · מפרסם: $publisher · תוכנה משויכת: $owner · גרסה: $($version.FileVersion) · חתימה: $($signature.Status)") 'Registry CLSID / file metadata / Authenticode / Uninstall registry' 'בינונית'
+                        } else {
+                            Add-Evidence 'רכיב Shell — CLSID' $clsid ("לא נמצא InprocServer32 · מיקום: $handlerKey") 'Registry CLSID' 'בינונית'
                         }
                     }
                 }
@@ -103,10 +117,33 @@ public sealed class DiagnosticProbeService
                 $events = Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$since; Id=1000,1001,1002} -MaxEvents 100 |
                     Where-Object { $_.Message -match 'explorer.exe|Windows Explorer' } | Select-Object -First 20
                 foreach($event in $events) {
-                    $msg = ($event.Message -replace '\s+',' ').Trim()
+                    $msg = ($event.Message -replace '\\s+',' ').Trim()
                     if($msg.Length -gt 500){$msg=$msg.Substring(0,500)}
-                    $module = if($event.Message -match '(?im)Faulting module name:\s*([^,\r\n]+)'){$Matches[1].Trim()}else{$null}
-                    if($module){Add-Evidence 'מודול שדווח באירוע Explorer' $module $msg 'Application Event Log · Faulting module' 'גבוהה'}
+                    $module = if($event.Message -match '(?im)Faulting module name:\\s*([^,\\r\\n]+)'){$Matches[1].Trim().Trim('"')}else{$null}
+                    if($module){
+                        Add-Evidence 'מודול שדווח באירוע Explorer' $module $msg 'Application Event Log · Faulting module' 'גבוהה'
+                        $moduleLeaf = [System.IO.Path]::GetFileName($module)
+                        if($moduleLeaf -and $moduleLeaf -notin @('ntdll.dll','kernelbase.dll','kernel32.dll','ucrtbase.dll')) {
+                            $shellRoots = @('Registry::HKEY_CLASSES_ROOT\\*\\shellex','Registry::HKEY_CLASSES_ROOT\\AllFilesystemObjects\\shellex','Registry::HKEY_CLASSES_ROOT\\Directory\\shellex','Registry::HKEY_CLASSES_ROOT\\Folder\\shellex','Registry::HKEY_CLASSES_ROOT\\Drive\\shellex','Registry::HKEY_CLASSES_ROOT\\Directory\\Background\\shellex','Registry::HKEY_CLASSES_ROOT\\SystemFileAssociations\\.apk\\shellex')
+                            $matched = $false
+                            foreach($root in $shellRoots) {
+                                foreach($kind in (Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+                                    foreach($handler in (Get-ChildItem -LiteralPath $kind.PSPath -ErrorAction SilentlyContinue | Select-Object -First 60)) {
+                                        $clsid = [string](Get-ItemProperty -LiteralPath $handler.PSPath -ErrorAction SilentlyContinue).'(default)'
+                                        if($clsid -match '^\\{[0-9A-Fa-f-]{36}\\}$') {
+                                            $server = Get-ItemProperty -LiteralPath ('Registry::HKEY_CLASSES_ROOT\\CLSID\\' + $clsid + '\\InprocServer32') -ErrorAction SilentlyContinue
+                                            $dll = [Environment]::ExpandEnvironmentVariables(([string]$server.'(default)' -replace '^"(.+?)".*$','$1'))
+                                            if($dll -and [System.IO.Path]::GetFileName($dll).Equals($moduleLeaf,[System.StringComparison]::OrdinalIgnoreCase)) {
+                                                Add-Evidence 'התאמה אפשרית לרכיב Shell' $module ("נמצא DLL בעל אותו שם ברישום CLSID $clsid · $dll · מיקום: $($handler.PSPath)") 'Explorer faulting module ↔ Shell CLSID registry' 'בינונית'
+                                                $matched = $true
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if(-not $matched){Add-Evidence 'בדיקת מודול מול Shell Extensions' $module 'לא נמצאה התאמה לפי שם קובץ בלבד במיקומי Shell שנבדקו.' 'Registry Shell Extensions' 'נמוכה'}
+                        }
+                    }
                     Add-Evidence 'אירוע Explorer מהשבוע האחרון' ("Event " + $event.Id) $msg 'Application Event Log' 'גבוהה'
                 }
                 if(-not $events){Add-Evidence 'אירועי Explorer' 'לא נמצאו אירועים תואמים' 'לא נמצאו אירועי 1000/1001/1002 תואמים בשבעת הימים האחרונים.' 'Application Event Log' 'בינונית'}
