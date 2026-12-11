@@ -14,7 +14,9 @@ public enum ActionAvailability
     Available,
     RequiresAdministrator,
     Unsupported,
-    Unavailable
+    Unavailable,
+    NotImplemented,
+    Unknown
 }
 
 public sealed record ActionDefinition(
