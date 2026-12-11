@@ -66,7 +66,6 @@ Check("unrelated description does not produce random diagnoses",
 Check("blank diagnostic description returns no matches",
     diagnostics.AnalyzeDescription("   ", DiagnosticKnowledgeCatalog.All).Count == 0);
 
-
 var probeService = new DiagnosticProbeService();
 foreach (var id in new[]
 {
