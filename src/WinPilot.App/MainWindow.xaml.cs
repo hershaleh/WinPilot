@@ -223,7 +223,7 @@ public partial class MainWindow : Window
             if (target.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase))
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
             else if (target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase))
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\\\"{target}\\\"") { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{target}\"") { UseShellExecute = true });
             else
                 ShowThemedDialog("לא ניתן לפתוח ישירות", "הפריט הזה הוא פקודה או קיצור מקשים. אפשר להעתיק אותו ולהפעיל באופן ידני.");
         }
