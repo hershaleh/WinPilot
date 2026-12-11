@@ -27,6 +27,18 @@ public sealed class DiscoveryService
         } catch {}
 
         try {
+            Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
+                $free = if ($_.Size -gt 0) { '{0:N1} GB free of {1:N1} GB' -f ($_.FreeSpace / 1GB), ($_.Size / 1GB) } else { 'לא זמין' }
+                Add-Finding 'אחסון' "כונן $($_.DeviceID)" $free 'Win32_LogicalDisk' 'גבוהה' $_.VolumeName
+            }
+        } catch {}
+
+        try {
+            $activePower = (& powercfg.exe /getactivescheme 2>$null | Out-String).Trim()
+            if ($activePower) { Add-Finding 'חשמל' 'תוכנית צריכת חשמל פעילה' $activePower 'powercfg' 'גבוהה' }
+        } catch {}
+
+        try {
             $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
             Add-Finding 'חומרה' 'מעבד' $cpu.Name 'Win32_Processor' 'גבוהה' "$($cpu.NumberOfCores) ליבות, $($cpu.NumberOfLogicalProcessors) מעבדים לוגיים"
             $ram = Get-CimInstance Win32_ComputerSystem
@@ -39,6 +51,16 @@ public sealed class DiscoveryService
             Add-Finding 'שירותים' 'מספר שירותים' ([string]@($services).Count) 'Win32_Service' 'גבוהה'
             $services | Where-Object { $_.StartMode -eq 'Auto' -and $_.State -ne 'Running' } | Select-Object -First 30 | ForEach-Object {
                 Add-Finding 'שירותים' $_.DisplayName "$($_.State) / $($_.StartMode)" 'Win32_Service' 'גבוהה' $_.Name
+            }
+        } catch {}
+
+        try {
+            $processes = Get-Process | Sort-Object CPU -Descending | Select-Object -First 30
+            Add-Finding 'תהליכים' 'תהליכים פעילים' ([string]@(Get-Process).Count) 'Get-Process' 'גבוהה'
+            foreach ($processItem in $processes) {
+                $cpu = if ($null -eq $processItem.CPU) { 'לא זמין' } else { [math]::Round($processItem.CPU, 1).ToString() + ' שניות CPU' }
+                $memory = [math]::Round($processItem.WorkingSet64 / 1MB, 1)
+                Add-Finding 'תהליכים' $processItem.ProcessName "$cpu · $memory MB RAM" 'Get-Process' 'גבוהה' "PID $($processItem.Id)"
             }
         } catch {}
 
@@ -65,6 +87,19 @@ public sealed class DiscoveryService
         } catch {}
 
         try {
+            $defender = Get-MpComputerStatus -ErrorAction Stop
+            Add-Finding 'אבטחה' 'Microsoft Defender Antivirus' ([string]$defender.AntivirusEnabled) 'Get-MpComputerStatus' 'גבוהה'
+            Add-Finding 'אבטחה' 'הגנה בזמן אמת' ([string]$defender.RealTimeProtectionEnabled) 'Get-MpComputerStatus' 'גבוהה'
+            Add-Finding 'אבטחה' 'גרסת חתימות Defender' $defender.AntivirusSignatureVersion 'Get-MpComputerStatus' 'גבוהה'
+        } catch {}
+
+        try {
+            Get-BitLockerVolume -ErrorAction Stop | ForEach-Object {
+                Add-Finding 'אבטחה' "BitLocker · $($_.MountPoint)" ([string]$_.ProtectionStatus) 'Get-BitLockerVolume' 'בינונית' ([string]$_.VolumeStatus)
+            }
+        } catch {}
+
+        try {
             $secureBoot = Confirm-SecureBootUEFI -ErrorAction Stop
             Add-Finding 'אבטחה' 'Secure Boot' ([string]$secureBoot) 'Confirm-SecureBootUEFI' 'גבוהה'
         } catch {
@@ -86,6 +121,9 @@ public sealed class DiscoveryService
         try {
             $tasks = Get-ScheduledTask -ErrorAction Stop
             Add-Finding 'משימות מתוזמנות' 'מספר משימות' ([string]@($tasks).Count) 'Get-ScheduledTask' 'גבוהה'
+            $tasks | Select-Object -First 40 | ForEach-Object {
+                Add-Finding 'משימות מתוזמנות' ($_.TaskPath + $_.TaskName) ([string]$_.State) 'Get-ScheduledTask' 'גבוהה'
+            }
         } catch {}
 
         try {
