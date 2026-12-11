@@ -28,6 +28,7 @@ jobs:
 
       - name: Build
         run: dotnet build .\WinPilot.sln --configuration Release --no-restore
+
       - name: Test action preflight and discovery advisor
-        run: dotnet run --project .\\tools\\WinPilot.Core.Tests\\WinPilot.Core.Tests.csproj --configuration Release
+        run: dotnet run --project .\tools\WinPilot.Core.Tests\WinPilot.Core.Tests.csproj --configuration Release
 
