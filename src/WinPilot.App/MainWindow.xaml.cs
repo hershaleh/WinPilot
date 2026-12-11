@@ -38,6 +38,53 @@ public partial class MainWindow : Window
 
     private void HiddenNav_Click(object sender, RoutedEventArgs e) => ShowPage(HiddenPage, "הגדרות ויכולות נסתרות");
 
+    private void WindowsNav_Click(object sender, RoutedEventArgs e)
+    {
+        FindingsSearchBox.Text = string.Empty;
+        ShowPage(DiscoveryPage, "ניהול Windows · תמונת מצב");
+    }
+
+    private void CommandsNav_Click(object sender, RoutedEventArgs e)
+    {
+        HiddenCategoryFilter.SelectedItem = "פקודות מערכת";
+        HiddenSearchBox.Text = string.Empty;
+        ShowPage(HiddenPage, "פקודות מערכת");
+    }
+
+    private void RegistryNav_Click(object sender, RoutedEventArgs e)
+    {
+        FindingsSearchBox.Text = "Registry";
+        ShowPage(DiscoveryPage, "סריקה עמוקה · Registry");
+        _ = RunScanAsync(deepScan: true);
+    }
+
+    private void ServicesNav_Click(object sender, RoutedEventArgs e)
+    {
+        FindingsSearchBox.Text = "שירותים";
+        ShowPage(DiscoveryPage, "שירותים ותהליכים");
+    }
+
+    private void MonitorNav_Click(object sender, RoutedEventArgs e)
+    {
+        FindingsSearchBox.Text = "תהליכים";
+        ShowPage(DiscoveryPage, "ניטור · תהליכים");
+    }
+
+    private void AutomationNav_Click(object sender, RoutedEventArgs e) =>
+        ShowPlannedFeature("בונה אוטומציות", "השלב הבא יהיה בניית רצפים של פעולות, תנאים, טריגרים ואימות תוצאות.");
+
+    private void HistoryNav_Click(object sender, RoutedEventArgs e) =>
+        ShowPlannedFeature("היסטוריית ביצוע", "היסטוריית פעולות תתווסף יחד עם מנוע הביצוע, כולל תוצאה, זמן, פרטים ואפשרות שחזור כשקיימת.");
+
+    private void BackupNav_Click(object sender, RoutedEventArgs e) =>
+        ShowPlannedFeature("גיבוי ושחזור", "המודול יתמוך בגיבוי נקודתי של הגדרות לפני שינוי, ובשחזור רק כאשר קיימת דרך בטוחה ומאומתת.");
+
+    private void SettingsNav_Click(object sender, RoutedEventArgs e) =>
+        ShowPlannedFeature("הגדרות WinPilot", "כאן יוגדרו שפה, מראה, רמת פירוט, התנהגות הסריקה והגדרות פרטיות.");
+
+    private void ShowPlannedFeature(string title, string description) =>
+        ShowThemedDialog(title, description + Environment.NewLine + Environment.NewLine + "המסך עדיין בפיתוח; הוא לא מציג יכולת שעדיין אינה קיימת.");
+
     private void ShowPage(UIElement page, string title)
     {
         DashboardPage.Visibility = Visibility.Collapsed;
