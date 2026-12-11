@@ -164,11 +164,6 @@ public sealed class DiscoveryService
                 }
             } catch {}
 
-            try {
-                Get-ChildItem Env: | ForEach-Object {
-                    Add-Finding 'סביבת מערכת' $_.Name $_.Value 'Environment' 'גבוהה'
-                }
-            } catch {}
         }
 
         try {
