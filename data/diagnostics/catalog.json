@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.11.2",
-  "updatedUtc": "2026-12-11T12:40:00Z",
+  "catalogVersion": "2026.12.11.3",
+  "updatedUtc": "2026-12-11T14:20:00Z",
   "entries": [
     {
       "id": "explorer.apk-icons",
@@ -283,6 +283,435 @@
       "sources": [
         "https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files",
         "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image?view=windows-11"
+      ]
+    },
+    {
+      "id": "device.bluetooth",
+      "title": "בעיות Bluetooth",
+      "category": "device",
+      "description": "התקן Bluetooth אינו מופיע, מתחבר או מתנתק. גורמים אפשריים כוללים מתאם כבוי, שירות, מנהל התקן, מצב טיסה או התקן חיצוני.",
+      "symptoms": [
+        "Bluetooth לא עובד",
+        "בלוטות לא מתחבר",
+        "התקן לא מזוהה",
+        "אוזניות לא מתחברות",
+        "נעלם Bluetooth"
+      ],
+      "keywords": [
+        "bluetooth",
+        "בלוטות",
+        "בלוטוס",
+        "אוזניות",
+        "עכבר אלחוטי",
+        "מקלדת אלחוטית",
+        "pairing",
+        "מתאם"
+      ],
+      "suggestedChecks": [
+        "בדיקת נוכחות מתאם Bluetooth ומצבו",
+        "בדיקת שירות Bluetooth Support Service",
+        "בדיקת התקנים עם שגיאות ב-PnP",
+        "בדיקת מצב טיסה והגדרות Bluetooth"
+      ],
+      "evidenceNote": "זיהוי מתאם או שירות אינו מוכיח תקלה פיזית. יש לבדוק גם סוללה, טווח ומצב צימוד.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-problems-in-windows"
+      ]
+    },
+    {
+      "id": "device.audio",
+      "title": "אין קול או בעיות שמע",
+      "category": "device",
+      "description": "בעיות שמע עשויות לנבוע מהתקן פלט שגוי, שירותי שמע, מנהל התקן או הגדרות עוצמה.",
+      "symptoms": [
+        "אין קול",
+        "לא שומעים",
+        "אין שמע",
+        "מיקרופון לא עובד",
+        "רמקולים לא עובדים"
+      ],
+      "keywords": [
+        "audio",
+        "sound",
+        "שמע",
+        "קול",
+        "רמקול",
+        "אוזניות",
+        "מיקרופון",
+        "volume"
+      ],
+      "suggestedChecks": [
+        "בדיקת התקני קלט ופלט ברירת מחדל",
+        "בדיקת שירותי Windows Audio ו-Audio Endpoint Builder",
+        "בדיקת מנהלי התקני שמע",
+        "בדיקת אירועי שמע ומצב ההתקן"
+      ],
+      "evidenceNote": "יש להבחין בין בחירת התקן, השתקה, חיבור פיזי ותקלה בדרייבר.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/hardware/audio/fix-sound-or-audio-problems-in-windows"
+      ]
+    },
+    {
+      "id": "device.printer",
+      "title": "מדפסת לא מדפיסה או מופיעה Offline",
+      "category": "device",
+      "description": "בעיות הדפסה עשויות להיות קשורות לתור הדפסה, שירות Spooler, חיבור, מנהל התקן או מדפסת לא זמינה.",
+      "symptoms": [
+        "המדפסת לא מדפיסה",
+        "מדפסת במצב לא מקוון",
+        "printer offline",
+        "תור הדפסה תקוע"
+      ],
+      "keywords": [
+        "מדפסת",
+        "הדפסה",
+        "printer",
+        "print",
+        "spooler",
+        "offline",
+        "תור"
+      ],
+      "suggestedChecks": [
+        "בדיקת מדפסות מותקנות ומצב תורים",
+        "בדיקת שירות Print Spooler",
+        "בדיקת אירועי PrintService",
+        "בדיקת מצב התקן ומנהל התקן"
+      ],
+      "evidenceNote": "אין למחוק תורי הדפסה או לאתחל שירות אוטומטית ללא אישור.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/hardware/printer/troubleshooting-offline-printer-problems-in-windows"
+      ]
+    },
+    {
+      "id": "device.camera",
+      "title": "מצלמה אינה מזוהה או אינה פועלת",
+      "category": "device",
+      "description": "מצלמה יכולה להיחסם בהרשאות פרטיות, להיתפס על ידי תוכנה אחרת או להיכשל בגלל מנהל התקן או חיבור.",
+      "symptoms": [
+        "המצלמה לא עובדת",
+        "מצלמה לא מזוהה",
+        "camera not found",
+        "מצלמה שחורה"
+      ],
+      "keywords": [
+        "מצלמה",
+        "camera",
+        "webcam",
+        "וידאו",
+        "שיחת וידאו"
+      ],
+      "suggestedChecks": [
+        "בדיקת התקני מצלמה ב-PnP",
+        "בדיקת הרשאות מצלמה ב-Windows Privacy",
+        "בדיקת תהליכים המשתמשים במצלמה אם ניתן",
+        "בדיקת אירועי מנהל התקן"
+      ],
+      "evidenceNote": "אין להפעיל מצלמה או לשנות הרשאות פרטיות אוטומטית.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows"
+      ]
+    },
+    {
+      "id": "system.blue-screen",
+      "title": "מסכים כחולים ואתחולים פתאומיים",
+      "category": "system",
+      "description": "עצירות מערכת עשויות להיגרם מדרייבר, חומרה, זיכרון, אחסון או רכיב מערכת. קוד Stop ו-Minidump חיוניים לאבחון.",
+      "symptoms": [
+        "מסך כחול",
+        "המחשב עושה ריסטרט לבד",
+        "blue screen",
+        "BSOD",
+        "קריסה של Windows"
+      ],
+      "keywords": [
+        "bsod",
+        "blue screen",
+        "מסך כחול",
+        "stop code",
+        "whea",
+        "קוד עצירה",
+        "restart"
+      ],
+      "suggestedChecks": [
+        "איסוף אירועי BugCheck ו-WHEA מהיומן",
+        "בדיקת קיום Minidump ללא קריאת תוכן אישי",
+        "בדיקת התקנים עם שגיאות",
+        "בדיקת עדכוני דרייברים אחרונים אם מתועדים"
+      ],
+      "evidenceNote": "קוד Stop הוא רמז; אין להסיק שכשל חומרה ודאי בלי ראיות.",
+      "sources": [
+        "https://support.microsoft.com/en-gb/windows/experience/performance-optimization/how-to-fix-whea-uncorrectable-error"
+      ]
+    },
+    {
+      "id": "system.startup-slow",
+      "title": "אתחול Windows איטי",
+      "category": "system",
+      "description": "זמן אתחול ארוך עשוי לנבוע מתוכנות Startup, שירותים, עדכונים, אחסון או אירועי אתחול.",
+      "symptoms": [
+        "המחשב עולה לאט",
+        "אתחול איטי",
+        "Windows startup slow",
+        "לוקח זמן להידלק"
+      ],
+      "keywords": [
+        "אתחול",
+        "הפעלה",
+        "boot",
+        "startup",
+        "עולה לאט",
+        "טעינה"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי Diagnostics-Performance",
+        "בדיקת פריטי Startup",
+        "בדיקת זמן מאז האתחול ותהליכים פעילים",
+        "בדיקת שגיאות דיסק ואתחול"
+      ],
+      "evidenceNote": "זמן אתחול מושפע גם מחומרה, עדכונים והתקנים חיצוניים.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/system-configuration-utility-troubleshoot-configuration-errors"
+      ]
+    },
+    {
+      "id": "system.device-errors",
+      "title": "התקן או דרייבר עם שגיאה",
+      "category": "system",
+      "description": "Device Manager עשוי לדווח על התקן שאינו פועל כראוי, קוד שגיאה או דרייבר חסר/לא תואם.",
+      "symptoms": [
+        "התקן לא מזוהה",
+        "דרייבר חסר",
+        "סימן קריאה במנהל ההתקנים",
+        "device not recognized"
+      ],
+      "keywords": [
+        "driver",
+        "דרייבר",
+        "device manager",
+        "התקן",
+        "לא מזוהה",
+        "קוד 10",
+        "קוד 43"
+      ],
+      "suggestedChecks": [
+        "איסוף התקני PnP עם Status שאינו OK",
+        "איסוף ProblemCode ו-Hardware IDs",
+        "בדיקת אירועי Kernel-PnP",
+        "זיהוי ספק וגרסת מנהל התקן"
+      ],
+      "evidenceNote": "אין להוריד ולהתקין דרייברים אוטומטית ממקורות לא מאומתים.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-manager-error-messages"
+      ]
+    },
+    {
+      "id": "system.search",
+      "title": "חיפוש Windows לא מוצא קבצים",
+      "category": "system",
+      "description": "Windows Search עשוי להציג תוצאות חסרות עקב מיקום שאינו מאונדקס, שירות, אינדקס פגום או הגדרות פרטיות.",
+      "symptoms": [
+        "החיפוש לא מוצא קבצים",
+        "Windows Search לא עובד",
+        "חיפוש ריק",
+        "search indexing"
+      ],
+      "keywords": [
+        "חיפוש",
+        "אינדקס",
+        "indexing",
+        "windows search",
+        "לא מוצא",
+        "תוצאות חיפוש"
+      ],
+      "suggestedChecks": [
+        "בדיקת שירות Windows Search",
+        "בדיקת מצב אינדוקס ומיקומים כלולים",
+        "בדיקת אירועי Search",
+        "בדיקת נפח אחסון זמין"
+      ],
+      "evidenceNote": "אין לבנות מחדש אינדקס אוטומטית; התהליך עשוי להימשך ולצרוך משאבים.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows"
+      ]
+    },
+    {
+      "id": "system.shutdown",
+      "title": "Windows לא נכבה או לא נכנס לשינה",
+      "category": "system",
+      "description": "כשלי כיבוי ושינה יכולים להיות קשורים לתהליך שמונע כיבוי, התקן שמעיר את המחשב, הגדרות צריכת חשמל או דרייבר.",
+      "symptoms": [
+        "המחשב לא נכבה",
+        "לא נכנס לשינה",
+        "מתעורר לבד",
+        "shutdown stuck"
+      ],
+      "keywords": [
+        "כיבוי",
+        "שינה",
+        "sleep",
+        "hibernate",
+        "shutdown",
+        "מתעורר"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי Power-Troubleshooter ו-Kernel-Power",
+        "בדיקת בקשות Power ו-wake timers",
+        "בדיקת התקנים מורשי Wake",
+        "בדיקת תוכנית צריכת חשמל פעילה"
+      ],
+      "evidenceNote": "אין לשנות מדיניות צריכת חשמל או להשבית התקני Wake ללא אישור.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"
+      ]
+    },
+    {
+      "id": "security.defender",
+      "title": "Microsoft Defender אינו פעיל או מציג שגיאה",
+      "category": "security",
+      "description": "מצב Defender עשוי להיות מושפע ממדיניות ארגונית, אנטי-וירוס אחר, שירותים או הגדרות הגנה.",
+      "symptoms": [
+        "Defender כבוי",
+        "Windows Security לא נפתח",
+        "ההגנה בזמן אמת כבויה"
+      ],
+      "keywords": [
+        "defender",
+        "windows security",
+        "אנטי וירוס",
+        "וירוס",
+        "הגנה בזמן אמת",
+        "real time protection"
+      ],
+      "suggestedChecks": [
+        "בדיקת מצב Defender באמצעות Get-MpComputerStatus",
+        "בדיקת שירותי אבטחה רלוונטיים",
+        "בדיקת מדיניות אבטחה החלה",
+        "בדיקת אירועי Defender"
+      ],
+      "evidenceNote": "לא לשנות מדיניות אבטחה או להשבית מוצר הגנה אחר כחלק מאבחון אוטומטי.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus"
+      ]
+    },
+    {
+      "id": "system.activation",
+      "title": "בעיות הפעלה ורישוי Windows",
+      "category": "system",
+      "description": "בעיות הפעלה עשויות להיות קשורות לרישיון דיגיטלי, מהדורת Windows, שינוי חומרה או שרת הפעלה.",
+      "symptoms": [
+        "Windows לא מופעל",
+        "בעיית אקטיבציה",
+        "activation error",
+        "פג תוקף רישיון"
+      ],
+      "keywords": [
+        "activation",
+        "הפעלה",
+        "רישיון",
+        "license",
+        "מפתח מוצר",
+        "product key"
+      ],
+      "suggestedChecks": [
+        "איסוף מצב הפעלה באמצעות slmgr /xpr ו-SoftwareLicensingProduct ללא חשיפת מפתח מלא",
+        "בדיקת מהדורת Windows",
+        "בדיקת אירועי Software Protection"
+      ],
+      "evidenceNote": "אין להציג או לשמור מפתחות מוצר מלאים ואין לבצע שינוי רישוי אוטומטי.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/activation"
+      ]
+    },
+    {
+      "id": "network.wifi",
+      "title": "Wi-Fi מתנתק או לא מתחבר",
+      "category": "network",
+      "description": "בעיות Wi-Fi עשויות לנבוע מאיכות אות, מנהל התקן, DHCP, נתב, מצב טיסה או פרופיל רשת.",
+      "symptoms": [
+        "wifi מתנתק",
+        "אין רשת אלחוטית",
+        "לא מצליח להתחבר לwifi",
+        "רשת אלחוטית נעלמה"
+      ],
+      "keywords": [
+        "wifi",
+        "wi-fi",
+        "אלחוטי",
+        "אלחוטית",
+        "נתב",
+        "ראוטר",
+        "מתנתק",
+        "רשת"
+      ],
+      "suggestedChecks": [
+        "בדיקת מתאמי Wi-Fi ומצבם",
+        "בדיקת כתובת IP ושער ברירת מחדל",
+        "בדיקת פרופילי WLAN ללא חשיפת סיסמאות",
+        "בדיקת אירועי WLAN-AutoConfig"
+      ],
+      "evidenceNote": "אין לייצא סיסמאות Wi-Fi או לשנות פרופילים במהלך אבחון.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows"
+      ]
+    },
+    {
+      "id": "system.app-compatibility",
+      "title": "תוכנה אינה נפתחת או אינה תואמת ל-Windows",
+      "category": "system",
+      "description": "תוכנה עלולה להיכשל עקב תאימות, הרשאות, תלות חסרה או גרסת Windows שאינה נתמכת.",
+      "symptoms": [
+        "תוכנה לא נפתחת",
+        "האפליקציה לא תואמת",
+        "compatibility error",
+        "דורש הרשאות"
+      ],
+      "keywords": [
+        "תאימות",
+        "compatibility",
+        "לא נפתח",
+        "לא עולה",
+        "הרשאות",
+        "administrator"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי Application Error",
+        "בדיקת גרסת Windows וארכיטקטורה",
+        "בדיקת חתימת קובץ התוכנה וגרסה אם זמינה",
+        "בדיקת קבצי תאימות AppCompat"
+      ],
+      "evidenceNote": "אין להפעיל תוכנה לא מוכרת כמנהל מערכת ואין לעקוף חסימות אבטחה.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows"
+      ]
+    },
+    {
+      "id": "network.firewall",
+      "title": "תוכנה או חיבור נחסמים על ידי Firewall",
+      "category": "network",
+      "description": "כללי Firewall, פרופיל רשת או תוכנת אבטחה עשויים לחסום תקשורת נכנסת או יוצאת.",
+      "symptoms": [
+        "Firewall חוסם",
+        "תוכנה לא מתחברת",
+        "חיבור נחסם",
+        "port blocked"
+      ],
+      "keywords": [
+        "firewall",
+        "חומת אש",
+        "חסימה",
+        "port",
+        "פורט",
+        "connection blocked"
+      ],
+      "suggestedChecks": [
+        "בדיקת מצב פרופילי Firewall",
+        "בדיקת כללים רלוונטיים לפי שם תוכנה ופורט אם ידועים",
+        "בדיקת פרופיל רשת פעיל",
+        "בדיקת אירועי Firewall אם מופעלים"
+      ],
+      "evidenceNote": "אין לכבות Firewall לצורך בדיקה; שינוי כלל דורש אישור מפורש.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
       ]
     }
   ]
