@@ -247,7 +247,7 @@ public sealed class DiagnosticProbeService
         if (process.ExitCode != 0 && string.IsNullOrWhiteSpace(output))
             throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? "בדיקת האבחון נכשלה." : error.Trim());
 
-        var evidence = string.IsNullOrWhiteSpace(output)
+        List<DiagnosticEvidence> evidence = string.IsNullOrWhiteSpace(output)
             ? []
             : JsonSerializer.Deserialize<List<DiagnosticEvidence>>(output,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
