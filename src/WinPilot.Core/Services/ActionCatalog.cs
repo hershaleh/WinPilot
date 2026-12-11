@@ -47,7 +47,7 @@ public static class ActionCatalog
             "הפעלה מחדש של מעטפת שולחן העבודה. יתווסף מנגנון ביצוע בשלב הבא.",
             "מערכת",
             ActionRisk.Moderate,
-            ActionAvailability.Available,
+            ActionAvailability.NotImplemented,
             RequiresConfirmation: true)
     ];
 }
