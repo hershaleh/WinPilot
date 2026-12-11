@@ -11,8 +11,9 @@ namespace WinPilot.Core.Services;
 /// </summary>
 public sealed class DiscoveryService
 {
-    private const string DiscoveryScript = """
+    private const string DiscoveryScriptTemplate = """
         $ErrorActionPreference = 'Continue'
+        $DeepScan = __DEEP_SCAN__
         $items = [System.Collections.Generic.List[object]]::new()
         function Add-Finding([string]$category, [string]$name, [string]$value, [string]$source, [string]$confidence, [string]$details = '') {
             $items.Add([pscustomobject]@{ Category=$category; Name=$name; Value=$value; Source=$source; Confidence=$confidence; Details=$details }) | Out-Null
@@ -108,6 +109,68 @@ public sealed class DiscoveryService
             }
         } catch {}
 
+        if ($DeepScan) {
+            # Read selected configuration and policy locations; do not recursively dump the registry.
+            $registryPaths = @(
+                @{ Label='Explorer Advanced'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' },
+                @{ Label='Desktop'; Path='HKCU:\\Control Panel\\Desktop' },
+                @{ Label='Personalization'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' },
+                @{ Label='Accessibility'; Path='HKCU:\\Control Panel\\Accessibility' },
+                @{ Label='System Policy'; Path='HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' },
+                @{ Label='Explorer Policy'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' },
+                @{ Label='Machine Windows Policy'; Path='HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows' },
+                @{ Label='User Windows Policy'; Path='HKCU:\\Software\\Policies\\Microsoft\\Windows' },
+                @{ Label='Machine Run'; Path='HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' },
+                @{ Label='User Run'; Path='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' }
+            )
+            foreach ($entry in $registryPaths) {
+                try {
+                    if (Test-Path -LiteralPath $entry.Path) {
+                        $key = Get-Item -LiteralPath $entry.Path -ErrorAction Stop
+                        foreach ($valueName in $key.GetValueNames()) {
+                            $value = $key.GetValue($valueName, $null, 'DoNotExpandEnvironmentNames')
+                            if ($null -ne $value) {
+                                $displayValue = if ($value -is [array]) { $value -join ', ' } else { [string]$value }
+                                Add-Finding 'Registry ומדיניות' "$($entry.Label) · $valueName" $displayValue 'Registry' 'בינונית' $entry.Path
+                            }
+                        }
+                    }
+                } catch {}
+            }
+
+            try {
+                $apps = @()
+                $uninstallPaths = @(
+                    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',
+                    'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',
+                    'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'
+                )
+                foreach ($path in $uninstallPaths) {
+                    $apps += Get-ItemProperty -Path $path -ErrorAction SilentlyContinue |
+                        Where-Object { $_.DisplayName } |
+                        Select-Object DisplayName, DisplayVersion, Publisher
+                }
+                Add-Finding 'תוכנות' 'תוכנות מותקנות שהתגלו' ([string]@($apps | Sort-Object DisplayName -Unique).Count) 'Uninstall Registry' 'גבוהה'
+                $apps | Sort-Object DisplayName -Unique | Select-Object -First 100 | ForEach-Object {
+                    Add-Finding 'תוכנות' $_.DisplayName $_.DisplayVersion 'Uninstall Registry' 'גבוהה' $_.Publisher
+                }
+            } catch {}
+
+            try {
+                $capabilities = Get-WindowsCapability -Online -ErrorAction Stop
+                Add-Finding 'יכולות Windows' 'מספר יכולות מערכת' ([string]@($capabilities).Count) 'Get-WindowsCapability' 'גבוהה'
+                $capabilities | Where-Object { $_.State -ne 'NotPresent' } | ForEach-Object {
+                    Add-Finding 'יכולות Windows' $_.Name $_.State 'Get-WindowsCapability' 'גבוהה' $_.DisplayName
+                }
+            } catch {}
+
+            try {
+                Get-ChildItem Env: | ForEach-Object {
+                    Add-Finding 'סביבת מערכת' $_.Name $_.Value 'Environment' 'גבוהה'
+                }
+            } catch {}
+        }
+
         try {
             ConvertTo-Json -InputObject @($items.ToArray()) -Depth 4 -Compress
         } catch {
@@ -115,12 +178,13 @@ public sealed class DiscoveryService
         }
         """;
 
-    public async Task<IReadOnlyList<DiscoveryFinding>> ScanAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<DiscoveryFinding>> ScanAsync(bool deepScan = false, CancellationToken cancellationToken = default)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("סריקת WinPilot זמינה ב-Windows בלבד.");
 
-        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(DiscoveryScript));
+        var script = DiscoveryScriptTemplate.Replace("__DEEP_SCAN__", deepScan ? "$true" : "$false", StringComparison.Ordinal);
+        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         var startInfo = new ProcessStartInfo
         {
             FileName = "powershell.exe",
