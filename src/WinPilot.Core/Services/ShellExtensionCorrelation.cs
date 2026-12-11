@@ -19,7 +19,7 @@ public static partial class ShellExtensionCorrelation
 
     public static string? FindOwningProduct(
         string? dllPath,
-        IEnumerable<(string DisplayName, string? InstallLocation, string? ProductName)> products)
+        IEnumerable<(string DisplayName, string? InstallLocation)> products)
     {
         if (string.IsNullOrWhiteSpace(dllPath))
             return null;
