@@ -70,7 +70,7 @@ public sealed class DiagnosticProbeService
                                     foreach($uninstallRoot in $uninstallRoots) {
                                         foreach($appKey in (Get-ChildItem -LiteralPath $uninstallRoot -ErrorAction SilentlyContinue)) {
                                             $app = Get-ItemProperty -LiteralPath $appKey.PSPath -ErrorAction SilentlyContinue
-                                            if($app.DisplayName -and (($app.InstallLocation -and $dllPath.StartsWith([string]$app.InstallLocation,[System.StringComparison]::OrdinalIgnoreCase)) -or ($app.DisplayName -eq $product))) {
+                                            if($app.DisplayName -and (($app.InstallLocation -and ($dllPath.Equals(([string]$app.InstallLocation).TrimEnd('\\','/') ,[System.StringComparison]::OrdinalIgnoreCase) -or $dllPath.StartsWith(([string]$app.InstallLocation).TrimEnd('\\','/') + '\\',[System.StringComparison]::OrdinalIgnoreCase))))) {
                                                 $owner = [string]$app.DisplayName
                                                 break
                                             }
