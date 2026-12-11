@@ -79,4 +79,26 @@ foreach (var id in new[]
     Check($"diagnostic probe is registered: {id}", probeService.Supports(id));
 Check("unknown diagnostic probe is rejected", !probeService.Supports("unknown.diagnostic"));
 
+var faultingModule = ShellExtensionCorrelation.ExtractFaultingModule(
+    "Faulting application name: explorer.exe, Faulting module name: sample.dll, Exception code: 0xc0000005");
+Check("faulting module is extracted from Windows event text", faultingModule == "sample.dll");
+Check("missing faulting module returns null", ShellExtensionCorrelation.ExtractFaultingModule("No module information") is null);
+
+var owner = ShellExtensionCorrelation.FindOwningProduct(
+    @"C:\Program Files\Example App\shell.dll",
+    new[] { (DisplayName: "Example App", InstallLocation: (string?)@"C:\Program Files\Example App") });
+Check("DLL path is attributed only when inside an install directory", owner == "Example App");
+var falseOwner = ShellExtensionCorrelation.FindOwningProduct(
+    @"C:\Program Files\Example App2\shell.dll",
+    new[] { (DisplayName: "Example App", InstallLocation: (string?)@"C:\Program Files\Example App") });
+Check("directory prefix collision does not falsely attribute a DLL", falseOwner is null);
+var ambiguousOwner = ShellExtensionCorrelation.FindOwningProduct(
+    @"C:\Apps\Shared\shell.dll",
+    new[]
+    {
+        (DisplayName: "Product A", InstallLocation: (string?)@"C:\Apps"),
+        (DisplayName: "Product B", InstallLocation: (string?)@"C:\Apps\Shared")
+    });
+Check("ambiguous product ownership is not guessed", ambiguousOwner is null);
+
 Console.WriteLine($"All {passed} preflight/advisor/diagnostic checks passed.");
