@@ -41,6 +41,50 @@ public sealed class DiagnosticProbeService
                         }
                     } else { Add-Evidence 'מיקום Handler' 'לא קיים' $root 'Registry' 'גבוהה' }
                 }
+                $handlerKeys = @(
+                    'Registry::HKEY_CLASSES_ROOT\.apk\shellex\IconHandler',
+                    'Registry::HKEY_CLASSES_ROOT\' + $(if($progId){$progId}else{'.apk'}) + '\shellex\IconHandler',
+                    'Registry::HKEY_CLASSES_ROOT\SystemFileAssociations\.apk\shellex\IconHandler',
+                    'Registry::HKEY_CLASSES_ROOT\*\shellex\IconHandler',
+                    'Registry::HKEY_CLASSES_ROOT\AllFilesystemObjects\shellex\IconHandler'
+                )
+                $seenClsids = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                foreach($handlerKey in $handlerKeys) {
+                    if(Test-Path -LiteralPath $handlerKey) {
+                        $handler = Get-ItemProperty -LiteralPath $handlerKey -ErrorAction SilentlyContinue
+                        $clsid = [string]$handler.'(default)'
+                        if($clsid -match '^\{[0-9A-Fa-f-]{36}\}$' -and $seenClsids.Add($clsid)) {
+                            $serverKey = 'Registry::HKEY_CLASSES_ROOT\CLSID\' + $clsid + '\InprocServer32'
+                            $server = Get-ItemProperty -LiteralPath $serverKey -ErrorAction SilentlyContinue
+                            $rawDll = [string]$server.'(default)'
+                            if($rawDll) {
+                                $dllPath = [Environment]::ExpandEnvironmentVariables(($rawDll -replace '^"(.+?)".*$','$1'))
+                                $file = Get-Item -LiteralPath $dllPath -ErrorAction SilentlyContinue
+                                $version = if($file){$file.VersionInfo}else{$null}
+                                $signature = if($file){Get-AuthenticodeSignature -LiteralPath $dllPath -ErrorAction SilentlyContinue}else{$null}
+                                $publisher = if($version -and $version.CompanyName){$version.CompanyName}elseif($signature -and $signature.SignerCertificate){$signature.SignerCertificate.Subject}else{'לא זוהה'}
+                                $product = if($version -and $version.ProductName){$version.ProductName}else{'לא זוהה'}
+                                $owner = 'לא זוהה'
+                                if($file) {
+                                    $uninstallRoots = @('Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall','Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall','Registry::HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')
+                                    foreach($uninstallRoot in $uninstallRoots) {
+                                        foreach($appKey in (Get-ChildItem -LiteralPath $uninstallRoot -ErrorAction SilentlyContinue)) {
+                                            $app = Get-ItemProperty -LiteralPath $appKey.PSPath -ErrorAction SilentlyContinue
+                                            if($app.DisplayName -and (($app.InstallLocation -and $dllPath.StartsWith([string]$app.InstallLocation,[System.StringComparison]::OrdinalIgnoreCase)) -or ($app.DisplayName -eq $product))) {
+                                                $owner = [string]$app.DisplayName
+                                                break
+                                            }
+                                        }
+                                        if($owner -ne 'לא זוהה'){break}
+                                    }
+                                }
+                                Add-Evidence 'Shell IconHandler — רכיב DLL' $clsid ("מיקום: $handlerKey · DLL: $dllPath · מוצר: $product · מפרסם: $publisher · תוכנה משויכת: $owner · גרסה: $($version.FileVersion) · חתימה: $($signature.Status)") 'Registry CLSID / file metadata / Authenticode / Uninstall registry' 'בינונית'
+                            } else {
+                                Add-Evidence 'Shell IconHandler — CLSID' $clsid ("לא נמצא InprocServer32 · מיקום: $handlerKey") 'Registry CLSID' 'בינונית'
+                            }
+                        }
+                    }
+                }
                 $iconKey = 'Registry::HKEY_CLASSES_ROOT\' + $(if($progId){$progId}else{'.apk'}) + '\DefaultIcon'
                 if(Test-Path -LiteralPath $iconKey) {
                     $defaultIcon = Get-ItemProperty -LiteralPath $iconKey
@@ -60,6 +104,8 @@ public sealed class DiagnosticProbeService
                 foreach($event in $events) {
                     $msg = ($event.Message -replace '\s+',' ').Trim()
                     if($msg.Length -gt 500){$msg=$msg.Substring(0,500)}
+                    $module = if($event.Message -match '(?im)Faulting module name:\s*([^,\r\n]+)'){$Matches[1].Trim()}else{$null}
+                    if($module){Add-Evidence 'מודול שדווח באירוע Explorer' $module $msg 'Application Event Log · Faulting module' 'גבוהה'}
                     Add-Evidence 'אירוע Explorer מהשבוע האחרון' ("Event " + $event.Id) $msg 'Application Event Log' 'גבוהה'
                 }
                 if(-not $events){Add-Evidence 'אירועי Explorer' 'לא נמצאו אירועים תואמים' 'לא נמצאו אירועי 1000/1001/1002 תואמים בשבעת הימים האחרונים.' 'Application Event Log' 'בינונית'}
