@@ -52,6 +52,8 @@ dotnet run --project .\tools\WinPilot.Core.Tests\WinPilot.Core.Tests.csproj --co
 - `src/WinPilot.Core/Services/DiscoveryService.cs` — read-only Windows discovery using PowerShell and built-in inventory sources.
 - `data/diagnostics/catalog.json` — versioned central diagnostic knowledge catalog hosted on GitHub.
 - `src/WinPilot.Core/Services/DiagnosticKnowledgeRepository.cs` — online catalog download, validation, and optional local offline cache.
+- `src/WinPilot.Core/Services/DiagnosticProbeService.cs` — allowlisted, read-only diagnostic evidence collection for 22 issue families.
+- `src/WinPilot.Core/Models/DiagnosticEvidence.cs` — structured evidence records and reports.
 - `src/WinPilot.Core/Services/DiagnosticTextMatcher.cs` — lightweight Hebrew/English keyword and alias matching without AI.
 - `src/WinPilot.Core/Models/HiddenCapability.cs` — initial hidden-capability catalog.
 - `docs/ARCHITECTURE.md` — architecture and execution-safety principles.
