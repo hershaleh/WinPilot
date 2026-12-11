@@ -54,4 +54,16 @@ Check("advisor returns unique suggestion IDs",
 
 Check("empty discovery produces no suggestions", advisor.GetSuggestions([]).Count == 0);
 
-Console.WriteLine($"All {passed} preflight/advisor checks passed.");
+var diagnostics = new DiagnosticService();
+var apkMatches = diagnostics.AnalyzeDescription("קובצי APK מוצגים בלי אייקונים וסייר הקבצים נתקע");
+Check("Hebrew APK icon and Explorer hang description finds relevant diagnostic patterns",
+    apkMatches.Any(x => x.Entry.Id == "explorer.apk-icons") &&
+    apkMatches.Any(x => x.Entry.Id == "explorer.hangs"));
+Check("diagnostic matches include investigation steps",
+    apkMatches.FirstOrDefault(x => x.Entry.Id == "explorer.apk-icons")?.Entry.SuggestedChecks.Count >= 3);
+Check("unrelated description does not produce random diagnoses",
+    diagnostics.AnalyzeDescription("אני רוצה להכין ארוחת ערב").Count == 0);
+Check("blank diagnostic description returns no matches",
+    diagnostics.AnalyzeDescription("   ").Count == 0);
+
+Console.WriteLine($"All {passed} preflight/advisor/diagnostic checks passed.");
