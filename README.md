@@ -16,6 +16,7 @@ The repository currently contains:
 - Deep inspection of selected Registry and policy locations, installed desktop applications, and Windows capabilities.
 - A searchable hidden-capability catalog covering Settings URIs, Shell namespace folders, Control Panel and MMC tools, accessibility shortcuts, PowerShell commands, and experimental feature tooling.
 - Safe direct opening for Settings and Shell namespace links; command entries are copied for manual review rather than executed automatically.
+- Search and category filters for hidden capabilities, plus searchable scan results and local JSON export.
 
 The scanner has not yet been validated on a local Windows machine. Some Windows sources depend on edition, installed modules, privileges, and firmware mode. The action engine, full automation builder, WPA package format, and standalone export remain planned work.
 
