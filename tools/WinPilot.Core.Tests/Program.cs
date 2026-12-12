@@ -100,4 +100,23 @@ var ambiguousOwner = ShellExtensionCorrelation.FindOwningProduct(
     });
 Check("ambiguous product ownership is not guessed", ambiguousOwner is null);
 
+var toolCatalog = DiagnosticToolCatalog.Parse(File.ReadAllText(Path.Combine("data", "diagnostics", "tools.json")));
+Check("diagnostic tool catalog loads with broad coverage", toolCatalog.Tools.Count >= 40);
+Check("diagnostic tool IDs are unique", toolCatalog.Tools.Select(x => x.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() == toolCatalog.Tools.Count);
+Check("all catalog tools have a scenario mapping", toolCatalog.Tools.All(x => x.ScenarioIds.Count > 0));
+Check("diagnostic tool recommendation maps Explorer hang to Process Monitor and Event Viewer",
+    DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "event-viewer") &&
+    DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "sysinternals-process-monitor"));
+Check("dangerous or arbitrary executable launch targets are rejected", ThrowsInvalidCatalog(toolCatalog, "notepad.exe"));
+
+static bool ThrowsInvalidCatalog(DiagnosticToolCatalogSnapshot original, string target)
+{
+    var json = System.Text.Json.JsonSerializer.Serialize(original with
+    {
+        Tools = original.Tools.Select((tool, index) => index == 0 ? tool with { Target = target } : tool).ToArray()
+    });
+    try { DiagnosticToolCatalog.Parse(json); return false; }
+    catch (InvalidDataException) { return true; }
+}
+
 Console.WriteLine($"All {passed} preflight/advisor/diagnostic checks passed.");
