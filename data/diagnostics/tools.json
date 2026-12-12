@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.12.1",
+  "catalogVersion": "2026.12.12.2",
   "updatedUtc": "2026-12-12T00:00:00Z",
   "description": "Curated Windows diagnostics and investigation tools. Launching a tool does not mean WinPilot has collected its output.",
   "sources": [
@@ -567,6 +567,275 @@
         "system.boot-failure"
       ],
       "notes": "לא מורץ אוטומטית. עשוי לדרוש PowerShell מוגבה, הסכמה לרישיון ולאסוף מידע רגיש/נרחב; שימוש מתקדם בלבד."
+    },
+    {
+      "id": "storage-smart",
+      "name": "בדיקת מצב דיסקים (SMART)",
+      "category": "אחסון",
+      "description": "הצגת מצב תקינות מדווח של כוננים נתמכים דרך Storage Management.",
+      "launchKind": "CopyCommand",
+      "target": "Get-PhysicalDisk | Select-Object FriendlyName, HealthStatus, OperationalStatus, Size",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "storage.smart-warning",
+        "storage.disk-errors"
+      ],
+      "notes": "לא כל בקר או כונן מדווח SMART דרך ממשק זה; תוצאה תקינה אינה שוללת כשל."
+    },
+    {
+      "id": "time-sync",
+      "name": "בדיקת סנכרון שעון",
+      "category": "מערכת",
+      "description": "הצגת מקור הזמן ומצב הסנכרון של Windows Time.",
+      "launchKind": "CopyCommand",
+      "target": "w32tm /query /status",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.time-sync"
+      ],
+      "notes": "מידע בלבד; אין לבצע resync או שינוי שרת זמן בלי אישור."
+    },
+    {
+      "id": "event-log-service",
+      "name": "בדיקת שירות יומן האירועים",
+      "category": "מערכת",
+      "description": "בדיקת מצב שירות Windows Event Log.",
+      "launchKind": "CopyCommand",
+      "target": "Get-Service -Name EventLog | Format-List Name, Status, StartType",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.event-log-service"
+      ],
+      "notes": "הפקודה מציגה מצב שירות בלבד."
+    },
+    {
+      "id": "search-service",
+      "name": "בדיקת Windows Search",
+      "category": "מערכת",
+      "description": "בדיקת שירות החיפוש ואירועי Search רלוונטיים.",
+      "launchKind": "CopyCommand",
+      "target": "Get-Service -Name WSearch; Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Microsoft-Windows-Search'; StartTime=(Get-Date).AddDays(-3)} -MaxEvents 20 -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, LevelDisplayName",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.search"
+      ],
+      "notes": "הפקודה קוראת יומן אירועים; הודעות עשויות לכלול פרטים מקומיים."
+    },
+    {
+      "id": "dotnet-runtimes",
+      "name": "גרסאות .NET Runtime מותקנות",
+      "category": "תוכנות",
+      "description": "הצגת גרסאות .NET Runtime הזמינות למערכת.",
+      "launchKind": "CopyCommand",
+      "target": "dotnet --list-runtimes",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "app.dotnet-runtime",
+        "system.app-compatibility"
+      ],
+      "notes": "אם dotnet אינו ב-PATH, הפקודה לא תימצא."
+    },
+    {
+      "id": "whea-events",
+      "name": "בדיקת אירועי חומרה WHEA",
+      "category": "חומרה ויציבות",
+      "description": "חיפוש אירועי WHEA-Logger ביומן System שעשויים להצביע על שגיאות חומרה.",
+      "launchKind": "CopyCommand",
+      "target": "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-WHEA-Logger'; StartTime=(Get-Date).AddDays(-7)} -MaxEvents 50 | Select-Object TimeCreated, Id, LevelDisplayName, Message | Format-List",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.stop-whea",
+        "system.device-errors",
+        "system.blue-screen"
+      ],
+      "notes": "הודעת אירוע עשויה לכלול פרטי חומרה ומזהים; אין להסיק כשל רכיב מאירוע יחיד."
+    },
+    {
+      "id": "bugcheck-events",
+      "name": "בדיקת אירועי קריסת Windows",
+      "category": "יציבות",
+      "description": "חיפוש אירועי BugCheck ו-WER ביומן System.",
+      "launchKind": "CopyCommand",
+      "target": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001; StartTime=(Get-Date).AddDays(-14)} -MaxEvents 30 | Select-Object TimeCreated, ProviderName, Id, Message | Format-List",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.blue-screen",
+        "system.stop-memory-management",
+        "system.stop-whea",
+        "system.boot-failure"
+      ],
+      "notes": "הודעות עשויות לכלול נתיבי dump וקודי עצירה."
+    },
+    {
+      "id": "activation-settings",
+      "name": "הגדרות הפעלת Windows",
+      "category": "רישוי",
+      "description": "פתיחת מסך מצב ההפעלה והרישיון.",
+      "launchKind": "Open",
+      "target": "ms-settings:activation",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.activation"
+      ],
+      "notes": "לא מציג מפתח מוצר מלא ולא משנה רישוי."
+    },
+    {
+      "id": "bluetooth-settings",
+      "name": "הגדרות Bluetooth",
+      "category": "התקנים",
+      "description": "פתיחת הגדרות Bluetooth וזיווג התקנים.",
+      "launchKind": "Open",
+      "target": "ms-settings:bluetooth",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.bluetooth",
+        "device.bluetooth-pairing"
+      ],
+      "notes": "זיווג או הסרת התקן הם פעולות שמשנות מצב."
+    },
+    {
+      "id": "audio-settings",
+      "name": "הגדרות שמע",
+      "category": "התקנים",
+      "description": "פתיחת הגדרות פלט וקלט שמע.",
+      "launchKind": "Open",
+      "target": "ms-settings:sound",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.audio"
+      ],
+      "notes": "שינוי התקן ברירת מחדל או עוצמה מתבצע על ידי המשתמש."
+    },
+    {
+      "id": "printer-settings",
+      "name": "הגדרות מדפסות",
+      "category": "התקנים",
+      "description": "פתיחת דף מדפסות וסורקים.",
+      "launchKind": "Open",
+      "target": "ms-settings:printers",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.printer"
+      ],
+      "notes": "הסרת מדפסת או הוספתה משנה את המערכת."
+    },
+    {
+      "id": "camera-settings",
+      "name": "הגדרות מצלמה ופרטיות",
+      "category": "התקנים",
+      "description": "פתיחת הגדרות מצלמה והרשאות אפליקציות.",
+      "launchKind": "Open",
+      "target": "ms-settings:privacy-webcam",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.camera"
+      ],
+      "notes": "שינוי הרשאות פרטיות מתבצע רק על ידי המשתמש."
+    },
+    {
+      "id": "physical-disk-errors",
+      "name": "בדיקת שגיאות דיסק ביומן",
+      "category": "אחסון",
+      "description": "חיפוש אירועי Disk ו-Ntfs מהימים האחרונים.",
+      "launchKind": "CopyCommand",
+      "target": "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName=@('disk','Ntfs'); StartTime=(Get-Date).AddDays(-7)} -MaxEvents 50 | Select-Object TimeCreated, ProviderName, Id, LevelDisplayName, Message | Format-List",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "storage.disk-errors",
+        "storage.smart-warning"
+      ],
+      "notes": "הודעות עשויות להכיל נתוני דיסק ונתיבים."
+    },
+    {
+      "id": "update-errors",
+      "name": "קודי שגיאה של Windows Update",
+      "category": "עדכונים",
+      "description": "חיפוש אירועי Windows Update ו-BITS ביומן Operational.",
+      "launchKind": "CopyCommand",
+      "target": "Get-WinEvent -LogName 'Microsoft-Windows-WindowsUpdateClient/Operational' -MaxEvents 50 -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, LevelDisplayName, Message | Format-List",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "windows.update-error-codes",
+        "windows.update-failures"
+      ],
+      "notes": "ערוץ האירועים עשוי להיות חסר או כבוי בחלק מהמערכות."
+    },
+    {
+      "id": "network-proxy",
+      "name": "בדיקת Proxy ו-WinHTTP",
+      "category": "רשת ואינטרנט",
+      "description": "הצגת הגדרות Proxy של WinHTTP ופרטי Proxy של המשתמש.",
+      "launchKind": "CopyCommand",
+      "target": "netsh winhttp show proxy; Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings' | Select-Object ProxyEnable, ProxyServer, AutoConfigURL",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.proxy-vpn",
+        "network.no-internet"
+      ],
+      "notes": "פלט עשוי לכלול כתובות Proxy פנימיות; לא לשתף ללא בדיקה."
+    },
+    {
+      "id": "network-adapters",
+      "name": "בדיקת מתאמי רשת",
+      "category": "רשת ואינטרנט",
+      "description": "הצגת מצב מתאמים, מהירות וקישוריות בסיסית.",
+      "launchKind": "CopyCommand",
+      "target": "Get-NetAdapter | Format-Table Name, Status, LinkSpeed, InterfaceDescription -AutoSize",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.no-internet",
+        "network.packet-loss",
+        "network.dhcp-address",
+        "network.wifi"
+      ],
+      "notes": "מידע בלבד; אינו משנה הגדרות."
+    },
+    {
+      "id": "windows-search-settings",
+      "name": "אפשרויות חיפוש ואינדקס",
+      "category": "מערכת",
+      "description": "פתיחת הגדרות חיפוש Windows.",
+      "launchKind": "Open",
+      "target": "ms-settings:search",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.search"
+      ],
+      "notes": "שינוי אפשרויות אינדוקס נעשה בידי המשתמש."
     }
   ]
 }
