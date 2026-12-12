@@ -102,7 +102,7 @@ var ambiguousOwner = ShellExtensionCorrelation.FindOwningProduct(
 Check("ambiguous product ownership is not guessed", ambiguousOwner is null);
 
 var toolCatalog = DiagnosticToolCatalog.Parse(File.ReadAllText(Path.Combine("data", "diagnostics", "tools.json")));
-Check("diagnostic tool catalog loads with broad coverage", toolCatalog.Tools.Count >= 40);
+Check("diagnostic tool catalog loads with broad coverage", toolCatalog.Tools.Count >= 60);
 Check("diagnostic tool IDs are unique", toolCatalog.Tools.Select(x => x.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() == toolCatalog.Tools.Count);
 Check("all catalog tools have a scenario mapping", toolCatalog.Tools.All(x => x.ScenarioIds.Count > 0));
 var knownScenarioIds = JsonDocument.Parse(File.ReadAllText(Path.Combine("data", "diagnostics", "catalog.json"))).RootElement.GetProperty("entries").EnumerateArray().Select(x => x.GetProperty("id").GetString()!).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -112,6 +112,9 @@ Check("diagnostic tool recommendation maps Explorer hang to Process Monitor and 
     DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "event-viewer") &&
     DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "sysinternals-process-monitor"));
 Check("dangerous or arbitrary executable launch targets are rejected", ThrowsInvalidCatalog(toolCatalog, "notepad.exe"));
+var sourceCatalog = JsonDocument.Parse(File.ReadAllText(Path.Combine("data", "diagnostics", "sources.json"))).RootElement.GetProperty("sources").EnumerateArray().ToArray();
+Check("curated diagnostic source registry includes official, vendor, and community sources", sourceCatalog.Length >= 20 && sourceCatalog.Any(x => x.GetProperty("trustTier").GetString() == "Official") && sourceCatalog.Any(x => x.GetProperty("trustTier").GetString() == "Vendor") && sourceCatalog.Any(x => x.GetProperty("trustTier").GetString() == "Community"));
+Check("diagnostic source registry uses unique IDs and HTTPS URLs", sourceCatalog.Select(x => x.GetProperty("id").GetString()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == sourceCatalog.Length && sourceCatalog.All(x => Uri.TryCreate(x.GetProperty("url").GetString(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps));
 
 static bool ThrowsInvalidCatalog(DiagnosticToolCatalogSnapshot original, string target)
 {
