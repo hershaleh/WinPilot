@@ -18,7 +18,7 @@ The repository currently contains:
 - Safe direct opening for Settings and Shell namespace links; command entries are copied for manual review rather than executed automatically.
 - Search and category filters for hidden capabilities, plus searchable scan results and local JSON export.
 - Discovery-based, read-only action suggestions and a preflight readiness layer that distinguishes ready navigation actions from planned, unavailable, unsupported, and administrator-restricted actions.
-- A Hebrew diagnostics page with deterministic text matching against a versioned diagnostic catalog hosted in this GitHub repository. The app downloads the current catalog when diagnosing by default and can save/use a local copy for offline diagnosis. The catalog contains ranked-match terms, symptoms, investigation checks, evidence notes, and source references.
+- A Hebrew diagnostics page with deterministic text matching against a versioned diagnostic catalog hosted in this GitHub repository. The app downloads the current catalog when diagnosing by default and can save/use a local copy for offline diagnosis. The catalog currently contains 46 scenario families, including ranked-match terms, Hebrew/English symptoms and aliases, investigation checks, evidence notes, and source references. Its expansion strategy and reviewed diagnostic tools are documented in [Diagnostic Research](docs/DIAGNOSTIC_RESEARCH.md).
 - Optional-AI architecture direction: the current diagnostic flow does not require a model, make network calls, execute diagnostic checks, or apply repairs. It only matches descriptions to knowledge patterns; evidence collection and repair workflows are future milestones.
 
 The scanner has not yet been validated on a local Windows machine. Some Windows sources depend on edition, installed modules, privileges, and firmware mode. The current preflight layer checks action metadata and detects whether WinPilot is already running elevated; it does not execute system-changing actions or request elevation. The full action engine, automation builder, WPA package format, and standalone export remain planned work.
@@ -56,7 +56,7 @@ dotnet run --project .\tools\WinPilot.Core.Tests\WinPilot.Core.Tests.csproj --co
 - `src/WinPilot.Core/Models/DiagnosticEvidence.cs` — structured evidence records and reports.
 - `src/WinPilot.Core/Services/DiagnosticTextMatcher.cs` — lightweight Hebrew/English keyword and alias matching without AI.
 - `src/WinPilot.Core/Models/HiddenCapability.cs` — initial hidden-capability catalog.
-- `docs/ARCHITECTURE.md` — architecture and execution-safety principles.
+- `docs/ARCHITECTURE.md` — architecture and execution-safety principles.\n- `docs/DIAGNOSTIC_RESEARCH.md` — reviewed Microsoft and open-source diagnostic tools, source strategy, and knowledge-quality rules.
 
 ## Discovery and safety
 
