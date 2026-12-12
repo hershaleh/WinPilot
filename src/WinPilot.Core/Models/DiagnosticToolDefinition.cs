@@ -12,7 +12,15 @@ public sealed record DiagnosticToolDefinition(
     bool RequiresAdministrator,
     bool MayChangeSystem,
     IReadOnlyList<string> ScenarioIds,
-    string Notes);
+    string Notes)
+{
+    public string ScenarioSummary => string.Join(" · ", ScenarioIds);
+    public string SafetySummary => string.Join(" · ", new[]
+    {
+        RequiresAdministrator ? "דורש הרשאות מנהל" : null,
+        MayChangeSystem ? "עשוי לשנות מערכת או לאסוף נתונים" : null
+    }.Where(value => value is not null));
+}
 
 public sealed record DiagnosticToolCatalogSnapshot(
     int SchemaVersion,
