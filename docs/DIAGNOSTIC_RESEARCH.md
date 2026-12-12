@@ -121,3 +121,29 @@ Evidence rules:
 4. Add catalog validation for unique IDs, required fields, URL shape, supported versions, and source review dates.
 5. Add probes only when the evidence source is understood, bounded, privacy-reviewed, and tested on real Windows versions.
 6. Add optional specialist integrations (TSS/Sysinternals) behind explicit user consent.
+
+
+## Diagnostic tool catalog integration (2026-12-12)
+
+The repository now has a separate versioned tool catalog at `data/diagnostics/tools.json`. It is intentionally separate from the scenario knowledge catalog: scenarios describe symptom families, while tool entries describe available investigation surfaces and their invocation safety.
+
+Current catalog coverage includes:
+- Windows consoles and views: Event Viewer, Reliability Monitor, Performance Monitor, Resource Monitor, Device Manager, Services, Task Scheduler, Firewall with Advanced Security, Windows Security, Settings troubleshooters/Get Help entry point, Windows Update, System Information, DirectX Diagnostic Tool, Memory Diagnostic, and device-specific Settings pages.
+- Read-only command suggestions: SFC `/verifyonly`, DISM `/CheckHealth`, CHKDSK `/scan`, network/DNS/TCP/WLAN checks, Storage Management/SMART status, WHEA and BugCheck event queries, Windows Search and Event Log service status, SMB/RDP checks, time synchronization, .NET runtimes, Defender update events, and power reports.
+- Optional Microsoft utilities: Process Explorer, Process Monitor, Autoruns, RAMMap, TCPView, Sigcheck, Windows Performance Recorder/Analyzer, and Microsoft TSS.
+
+### Invocation safety
+
+- `Open`: only exact, hard-coded allowlisted Windows tools or Settings URIs may be launched. A catalog value cannot introduce an arbitrary executable or command line.
+- `CopyCommand`: copied to the clipboard only; WinPilot does not execute the command. The user can inspect and run it manually.
+- `External`: opens an HTTPS Microsoft Learn or Microsoft Support page. It does not download or execute software.
+- Each entry records risk, administrator requirement, possible system impact, scenario mappings, and a caution note. Tools that can reboot, collect broad traces, or alter state are not silently run.
+- A scenario match recommends relevant tools but does not claim that the tools were run or that the matched scenario is proven.
+
+### Important limitations
+
+- Get Help troubleshooters vary by Windows release and may offer repairs. WinPilot opens the Windows troubleshooting page; it does not automate or scrape Get Help results.
+- Sysinternals is linked as individual optional tools. The full suite is large and is not bundled or downloaded automatically.
+- WPR/WPA may require the Windows Performance Toolkit; ETW traces can contain sensitive activity and need explicit, bounded collection workflows.
+- TSS is advanced, opt-in support tooling. It may require elevated PowerShell and collect broad, potentially sensitive diagnostic data. WinPilot only links to Microsoft's documentation.
+- A catalog entry does not imply that the utility is installed, available on every Windows edition, or validated on this specific PC. Runtime availability checks and on-device validation remain future work.
