@@ -7,6 +7,7 @@ namespace WinPilot.Core.Services;
 public static class DiagnosticToolCatalog
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+    private static readonly string[] AllowedExternalDomains = ["microsoft.com", "intel.com", "asus.com", "amd.com", "nvidia.com", "dell.com", "hp.com", "lenovo.com"];
     private static readonly HashSet<string> OpenTargets = new(StringComparer.OrdinalIgnoreCase)
     {
         "eventvwr.msc", "perfmon /rel", "perfmon.exe", "resmon.exe", "devmgmt.msc",
@@ -51,8 +52,8 @@ public static class DiagnosticToolCatalog
                     throw new InvalidDataException($"פקודה ארוכה מדי: {tool.Id}");
                 case "External" when !Uri.TryCreate(tool.Target, UriKind.Absolute, out var uri) ||
                     uri.Scheme != Uri.UriSchemeHttps ||
-                    !(uri.Host.Equals("learn.microsoft.com", StringComparison.OrdinalIgnoreCase) ||
-                      uri.Host.Equals("support.microsoft.com", StringComparison.OrdinalIgnoreCase)):
+                    !AllowedExternalDomains.Any(domain => uri.Host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
+                      uri.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase)):
                     throw new InvalidDataException($"קישור חיצוני לא מאושר: {tool.Id}");
                 case "Open":
                 case "CopyCommand":
