@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.12.1",
+  "updatedUtc": "2026-12-12T00:00:00Z",
+  "description": "Curated Windows diagnostics and investigation tools. Launching a tool does not mean WinPilot has collected its output.",
+  "sources": [
+    "https://support.microsoft.com/en-us/windows/experience/system-configuration-tools-in-windows",
+    "https://support.microsoft.com/en-us/accessibility/windows/use-a-screen-reader-to-navigate-windows-support-tools",
+    "https://learn.microsoft.com/en-us/windows/win32/diagnostics",
+    "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features-resources",
+    "https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite",
+    "https://learn.microsoft.com/en-us/sysinternals/downloads/process-utilities"
+  ],
+  "tools": [
+    {
+      "id": "event-viewer",
+      "name": "מציג האירועים",
+      "category": "יומני מערכת",
+      "description": "עיון באירועי מערכת, יישומים, אבטחה ושירותים; אפשר לסנן לפי מקור, רמה וזמן.",
+      "launchKind": "Open",
+      "target": "eventvwr.msc",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "app.crashes",
+        "system.blue-screen",
+        "system.shutdown",
+        "system.device-errors",
+        "windows.update-failures"
+      ],
+      "notes": "אירועים עשויים להכיל שמות משתמשים, נתיבי קבצים ופרטי מערכת."
+    },
+    {
+      "id": "reliability-monitor",
+      "name": "צג מהימנות",
+      "category": "יציבות",
+      "description": "ציר זמן של קריסות יישומים, כשלים ועדכונים; שימושי לזיהוי מועד תחילת התקלה.",
+      "launchKind": "Open",
+      "target": "perfmon /rel",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "app.crashes",
+        "system.startup-slow",
+        "system.blue-screen",
+        "windows.update-failures"
+      ],
+      "notes": "הפקודה פותחת את היסטוריית המהימנות."
+    },
+    {
+      "id": "performance-monitor",
+      "name": "צג הביצועים",
+      "category": "ביצועים",
+      "description": "מדדי מערכת, מונים ואיסוף נתונים לאורך זמן; מתאים לאבחון עומסים שאינם מופיעים בדגימה בודדת.",
+      "launchKind": "Open",
+      "target": "perfmon.exe",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.high-cpu",
+        "system.disk-100",
+        "system.memory-pressure",
+        "system.performance-counters"
+      ],
+      "notes": "איסוף מתמשך עשוי ליצור קובצי לוג; יש להגדירו במפורש."
+    },
+    {
+      "id": "resource-monitor",
+      "name": "צג המשאבים",
+      "category": "ביצועים",
+      "description": "תצוגה חיה של CPU, זיכרון, דיסק ורשת לפי תהליך.",
+      "launchKind": "Open",
+      "target": "resmon.exe",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.high-cpu",
+        "system.disk-100",
+        "system.memory-pressure",
+        "network.packet-loss"
+      ],
+      "notes": "תצוגה בלבד כל עוד לא מבצעים פעולות מתוך הכלי."
+    },
+    {
+      "id": "device-manager",
+      "name": "מנהל ההתקנים",
+      "category": "חומרה",
+      "description": "בדיקת התקנים, מנהלי התקנים, קודי שגיאה ומצב התקן.",
+      "launchKind": "Open",
+      "target": "devmgmt.msc",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.device-errors",
+        "device.usb",
+        "device.display",
+        "device.audio",
+        "device.camera",
+        "device.bluetooth"
+      ],
+      "notes": "עדכון, השבתה והסרה של מנהל התקן משנים את המערכת; WinPilot רק פותח את הכלי."
+    },
+    {
+      "id": "services",
+      "name": "שירותים",
+      "category": "מערכת",
+      "description": "בדיקת מצב שירותים, סוג הפעלה ותלויות.",
+      "launchKind": "Open",
+      "target": "services.msc",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.startup-slow",
+        "windows.update-failures",
+        "system.event-log-service"
+      ],
+      "notes": "עצירה או שינוי סוג הפעלה משנים את המערכת."
+    },
+    {
+      "id": "task-scheduler",
+      "name": "מתזמן המשימות",
+      "category": "אתחול ואוטומציה",
+      "description": "איתור משימות מתוזמנות, טריגרים, היסטוריה ותוצאות הפעלה.",
+      "launchKind": "Open",
+      "target": "taskschd.msc",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.startup-slow",
+        "app.crashes",
+        "system.shutdown"
+      ],
+      "notes": "השבתה או שינוי משימה אינם פעולות אבחון לקריאה בלבד."
+    },
+    {
+      "id": "firewall-advanced",
+      "name": "חומת האש – הגדרות מתקדמות",
+      "category": "רשת ואבטחה",
+      "description": "בדיקת כללי כניסה ויציאה, פרופילים ורישום חומת האש.",
+      "launchKind": "Open",
+      "target": "wf.msc",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.firewall",
+        "network.rdp",
+        "network.shared-folder"
+      ],
+      "notes": "שינוי כללים עלול לחשוף שירותים או לחסום תקשורת."
+    },
+    {
+      "id": "windows-security",
+      "name": "אבטחת Windows",
+      "category": "אבטחה",
+      "description": "בדיקת מצב Defender, הגנה בזמן אמת, חומת אש ואבטחת התקן.",
+      "launchKind": "Open",
+      "target": "ms-settings:windowsdefender",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "security.defender",
+        "security.defender-update"
+      ],
+      "notes": "שינוי הגדרות אבטחה אינו מתבצע על ידי WinPilot."
+    },
+    {
+      "id": "windows-troubleshooters",
+      "name": "פותרי הבעיות של Windows / Get Help",
+      "category": "תמיכה מובנית",
+      "description": "פתיחת דף פותרי הבעיות הזמינים בגרסת Windows הנוכחית; חלקם מופעלים דרך Get Help.",
+      "launchKind": "Open",
+      "target": "ms-settings:troubleshoot",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.audio",
+        "device.bluetooth",
+        "device.camera",
+        "device.printer",
+        "network.no-internet",
+        "windows.update-failures"
+      ],
+      "notes": "הכלים הזמינים משתנים לפי גרסת Windows; חלקם עשויים להציע תיקון או שינוי."
+    },
+    {
+      "id": "windows-update",
+      "name": "Windows Update",
+      "category": "עדכונים",
+      "description": "בדיקת מצב עדכונים, היסטוריה ואפשרויות פתרון בעיות.",
+      "launchKind": "Open",
+      "target": "ms-settings:windowsupdate",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "windows.update-failures",
+        "windows.update-error-codes",
+        "system.device-errors"
+      ],
+      "notes": "התקנת עדכונים משנה את המערכת ודורשת בחירה מפורשת."
+    },
+    {
+      "id": "system-information",
+      "name": "מידע מערכת",
+      "category": "מערכת וחומרה",
+      "description": "תצוגת חומרה, רכיבים, משאבים וסביבת תוכנה.",
+      "launchKind": "Open",
+      "target": "msinfo32.exe",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.device-errors",
+        "device.display",
+        "system.blue-screen",
+        "system.app-compatibility"
+      ],
+      "notes": "ייצוא דוח עשוי לכלול מידע מזהה על המחשב."
+    },
+    {
+      "id": "directx-diagnostic",
+      "name": "אבחון DirectX",
+      "category": "תצוגה ומולטימדיה",
+      "description": "בדיקת רכיבי DirectX, תצוגה, שמע ומנהלי התקנים.",
+      "launchKind": "Open",
+      "target": "dxdiag.exe",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.display",
+        "device.audio",
+        "app.crashes"
+      ],
+      "notes": "שמירת כל המידע לקובץ יוצרת דוח מקומי."
+    },
+    {
+      "id": "memory-diagnostic",
+      "name": "אבחון זיכרון Windows",
+      "category": "חומרה",
+      "description": "בדיקת RAM בעת אתחול מחדש; אינה בדיקה מתוך סביבת Windows הפעילה.",
+      "launchKind": "Open",
+      "target": "mdsched.exe",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "system.memory-pressure",
+        "system.blue-screen"
+      ],
+      "notes": "הפעלת הבדיקה מחייבת אתחול; יש לשמור עבודה ולאשר במפורש."
+    },
+    {
+      "id": "get-help",
+      "name": "אפליקציית Get Help",
+      "category": "תמיכה",
+      "description": "שער התמיכה של Microsoft ופותרי הבעיות החדשים.",
+      "launchKind": "Open",
+      "target": "ms-settings:troubleshoot",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.audio",
+        "device.bluetooth",
+        "device.camera",
+        "device.printer",
+        "network.no-internet",
+        "windows.update-failures"
+      ],
+      "notes": "אין ממשק אוטומציה נתמך להפקת תוצאות מתוך האפליקציה; המשתמש מפעיל את הפותר."
+    },
+    {
+      "id": "sfc-verify",
+      "name": "בדיקת קובצי מערכת (SFC verifyonly)",
+      "category": "תקינות Windows",
+      "description": "בדיקה בלבד של קובצי מערכת מוגנים, ללא ניסיון תיקון.",
+      "launchKind": "CopyCommand",
+      "target": "sfc /verifyonly",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "windows.system-file-corruption",
+        "system.boot-failure"
+      ],
+      "notes": "מעתיקים ומריצים ידנית בטרמינל; לא מפעיל sfc /scannow."
+    },
+    {
+      "id": "dism-checkhealth",
+      "name": "בדיקת רכיב Windows (DISM CheckHealth)",
+      "category": "תקינות Windows",
+      "description": "בדיקה מהירה אם זוהה נזק במאגר רכיבי Windows.",
+      "launchKind": "CopyCommand",
+      "target": "DISM /Online /Cleanup-Image /CheckHealth",
+      "risk": "נמוך",
+      "requiresAdministrator": true,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "windows.system-file-corruption",
+        "windows.update-failures",
+        "system.boot-failure"
+      ],
+      "notes": "בדיקה בלבד; אין להשתמש ב-RestoreHealth ללא הסכמה נפרדת."
+    },
+    {
+      "id": "chkdsk-scan",
+      "name": "סריקת מערכת קבצים בכונן C:",
+      "category": "אחסון",
+      "description": "סריקה מקוונת לאיתור שגיאות במערכת הקבצים ללא בקשת תיקון.",
+      "launchKind": "CopyCommand",
+      "target": "chkdsk C: /scan",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "storage.disk-errors",
+        "storage.smart-warning",
+        "storage.low-space"
+      ],
+      "notes": "הפקודה עשויה להימשך זמן; אינה תחליף לבדיקת SMART של היצרן."
+    },
+    {
+      "id": "network-ipconfig",
+      "name": "פרטי רשת וכתובות IP",
+      "category": "רשת ואינטרנט",
+      "description": "הצגת מתאמים, כתובות, שער ברירת מחדל ושרתי DNS.",
+      "launchKind": "CopyCommand",
+      "target": "ipconfig /all",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.no-internet",
+        "network.dns-resolution",
+        "network.dhcp-address",
+        "network.wifi"
+      ],
+      "notes": "הפלט עשוי לכלול כתובות IP וכתובות MAC; יש לבדוק לפני שיתוף."
+    },
+    {
+      "id": "network-dns",
+      "name": "בדיקת DNS",
+      "category": "רשת ואינטרנט",
+      "description": "בדיקת פתרון שם מתחם והשוואה מול שרת DNS.",
+      "launchKind": "CopyCommand",
+      "target": "nslookup example.com",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.dns-resolution",
+        "network.no-internet"
+      ],
+      "notes": "יש להחליף example.com בשם האתר הבעייתי."
+    },
+    {
+      "id": "network-connectivity",
+      "name": "בדיקת קישוריות TCP",
+      "category": "רשת ואינטרנט",
+      "description": "בדיקת חיבור TCP ליעד ולפורט מסוים באמצעות PowerShell.",
+      "launchKind": "CopyCommand",
+      "target": "Test-NetConnection example.com -Port 443",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.no-internet",
+        "network.packet-loss",
+        "network.proxy-vpn",
+        "network.rdp"
+      ],
+      "notes": "יש להחליף יעד ופורט; בדיקה זו אינה מוכיחה שכל הרשת תקינה."
+    },
+    {
+      "id": "network-wlan",
+      "name": "מידע על Wi-Fi",
+      "category": "רשת ואינטרנט",
+      "description": "הצגת מצב ממשק WLAN, חיבור נוכחי ונתוני רדיו.",
+      "launchKind": "CopyCommand",
+      "target": "netsh wlan show interfaces",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.wifi",
+        "network.no-internet"
+      ],
+      "notes": "לא כולל סיסמאות רשת שמורות."
+    },
+    {
+      "id": "powercfg-battery",
+      "name": "דוח סוללה",
+      "category": "צריכת חשמל",
+      "description": "יצירת דוח מקומי על סוללה והיסטוריית שימוש במחשבים נתמכים.",
+      "launchKind": "CopyCommand",
+      "target": "powercfg /batteryreport",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "system.performance-counters"
+      ],
+      "notes": "יוצר קובץ HTML במיקום שמוצג בפלט; רלוונטי בעיקר למחשבים ניידים."
+    },
+    {
+      "id": "powercfg-energy",
+      "name": "דוח יעילות אנרגטית",
+      "category": "צריכת חשמל",
+      "description": "אוסף למשך כדקה נתוני יעילות אנרגטית ומפיק דוח HTML.",
+      "launchKind": "CopyCommand",
+      "target": "powercfg /energy",
+      "risk": "בינוני",
+      "requiresAdministrator": true,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "system.performance-counters",
+        "system.startup-slow"
+      ],
+      "notes": "יוצר דוח; עשוי לדרוש הרשאות מנהל. אין להריץ ללא אישור."
+    },
+    {
+      "id": "wpr-wpa",
+      "name": "Windows Performance Recorder / Analyzer",
+      "category": "ביצועים מתקדמים",
+      "description": "איסוף ETW וניתוח עקבות ביצועים לעומק. רכיב Windows Performance Toolkit עשוי לדרוש התקנה נפרדת.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/",
+      "risk": "בינוני",
+      "requiresAdministrator": true,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "system.high-cpu",
+        "system.disk-100",
+        "system.memory-pressure",
+        "system.performance-counters"
+      ],
+      "notes": "עקבות ETW עלולות לכלול פעילות ונתונים רגישים; איסוף רק לאחר הסבר והסכמה."
+    },
+    {
+      "id": "sysinternals-process-explorer",
+      "name": "Sysinternals Process Explorer",
+      "category": "כלי Microsoft מתקדמים",
+      "description": "פירוט תהליכים, DLLs, handles ובעלות על תהליכים.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.high-cpu",
+        "system.memory-pressure",
+        "app.crashes",
+        "explorer.hangs"
+      ],
+      "notes": "כלי חיצוני רשמי; הורדה והפעלה רק לפי בחירת המשתמש."
+    },
+    {
+      "id": "sysinternals-process-monitor",
+      "name": "Sysinternals Process Monitor",
+      "category": "כלי Microsoft מתקדמים",
+      "description": "מעקב בזמן אמת אחר פעילות קבצים, Registry, תהליכים ו-DLLs.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/sysinternals/downloads/procmon",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "explorer.hangs",
+        "explorer.apk-icons",
+        "app.crashes",
+        "system.app-compatibility"
+      ],
+      "notes": "אוסף נפח גדול של פעילות; יש לסנן ולעצור בזמן. לא להקליט אוטומטית."
+    },
+    {
+      "id": "sysinternals-autoruns",
+      "name": "Sysinternals Autoruns",
+      "category": "כלי Microsoft מתקדמים",
+      "description": "מיפוי מקיף של תוכנות ורכיבי הפעלה אוטומטית.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.startup-slow",
+        "system.clean-boot-conflict",
+        "security.defender"
+      ],
+      "notes": "הצגת פריטים בטוחה יחסית; ביטול פריטים משנה את המערכת."
+    },
+    {
+      "id": "sysinternals-rammap",
+      "name": "Sysinternals RAMMap",
+      "category": "כלי Microsoft מתקדמים",
+      "description": "פירוט שימוש בזיכרון הפיזי לפי קטגוריות.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/sysinternals/downloads/rammap",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.memory-pressure",
+        "system.high-cpu"
+      ],
+      "notes": "הורדה אופציונלית; אין צורך בחבילת Sysinternals המלאה."
+    },
+    {
+      "id": "sysinternals-tcpview",
+      "name": "Sysinternals TCPView",
+      "category": "כלי Microsoft מתקדמים",
+      "description": "הצגת חיבורי TCP/UDP ותהליכים שמשתמשים בהם.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.no-internet",
+        "network.proxy-vpn",
+        "network.firewall"
+      ],
+      "notes": "מידע חיבור עשוי לכלול כתובות ויעדים פרטיים."
+    },
+    {
+      "id": "sysinternals-sigcheck",
+      "name": "Sysinternals Sigcheck",
+      "category": "כלי Microsoft מתקדמים",
+      "description": "בדיקת גרסאות, חתימות דיגיטליות ומידע על קובצי הרצה.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "security.defender",
+        "app.crashes",
+        "system.app-compatibility"
+      ],
+      "notes": "להשתמש רק בקובץ או בתיקייה שהמשתמש בחר."
+    },
+    {
+      "id": "microsoft-tss",
+      "name": "Microsoft Troubleshooting Script (TSS)",
+      "category": "אבחון Microsoft מתקדם",
+      "description": "אוסף תסריטי איסוף נתונים לתרחישי תמיכה מורכבים לפי הנחיות Microsoft.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/introduction-to-troubleshootingscript-toolset-tss",
+      "risk": "גבוה",
+      "requiresAdministrator": true,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "network.rdp",
+        "network.shared-folder",
+        "windows.update-failures",
+        "system.boot-failure"
+      ],
+      "notes": "לא מורץ אוטומטית. עשוי לדרוש PowerShell מוגבה, הסכמה לרישיון ולאסוף מידע רגיש/נרחב; שימוש מתקדם בלבד."
+    }
+  ]
+}
