@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.11.3",
-  "updatedUtc": "2026-12-11T14:20:00Z",
+  "catalogVersion": "2026.12.12.1",
+  "updatedUtc": "2026-12-12T00:00:00Z",
   "entries": [
     {
       "id": "explorer.apk-icons",
@@ -215,7 +215,12 @@
         "עדכון Windows נתקע",
         "עדכונים לא יורדים",
         "עדכון לא מצליח להתקין",
-        "קוד שגיאה בעדכון"
+        "קוד שגיאה בעדכון",
+        "0x800f081f",
+        "0x800f0831",
+        "0x80070005",
+        "0x80070570",
+        "0xc1900101"
       ],
       "keywords": [
         "windows update",
@@ -230,7 +235,12 @@
         "0xc1900101",
         "0x80248014",
         "0x80070005",
-        "0x80070002"
+        "0x80070002",
+        "0x800f081f",
+        "0x800f0831",
+        "0x80070057",
+        "0x8024402f",
+        "0x80070570"
       ],
       "suggestedChecks": [
         "איסוף קוד השגיאה המדויק והיסטוריית העדכונים",
@@ -712,6 +722,737 @@
       "evidenceNote": "אין לכבות Firewall לצורך בדיקה; שינוי כלל דורש אישור מפורש.",
       "sources": [
         "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"
+      ]
+    },
+    {
+      "id": "network.no-internet",
+      "title": "אין גישה לאינטרנט למרות שהרשת מחוברת",
+      "category": "רשת ואינטרנט",
+      "description": "יש להפריד בין כשל Wi‑Fi/Ethernet, קבלת כתובת IP, שער ברירת מחדל, DNS, חיבור TCP וחסימת Firewall. מצב 'מחובר' אינו מוכיח שיש גישה לאינטרנט.",
+      "symptoms": [
+        "מחובר אבל אין אינטרנט",
+        "אין גישה לאתרים",
+        "Connected no internet",
+        "סימן אזהרה על הרשת"
+      ],
+      "keywords": [
+        "אין אינטרנט",
+        "מחובר ללא אינטרנט",
+        "no internet",
+        "limited connectivity",
+        "gateway",
+        "ipconfig"
+      ],
+      "suggestedChecks": [
+        "בדיקת כתובת IP, מסכה, שער ושרתי DNS",
+        "בדיקת תקשורת לשער המקומי בנפרד מבדיקת DNS",
+        "בדיקת פתיחת חיבור TCP ליעד ידוע",
+        "השוואה בין מכשיר נוסף באותה רשת כדי להפריד בין נתב למחשב"
+      ],
+      "evidenceNote": "כשל ב-Ping לבדו אינו הוכחה לניתוק; ICMP עשוי להיות חסום. יש להפריד בין שכבות הרשת.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcp-ip-connectivity-issues-troubleshooting",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues"
+      ]
+    },
+    {
+      "id": "network.packet-loss",
+      "title": "ניתוקים, השהיות או אובדן מנות ברשת",
+      "category": "רשת ואינטרנט",
+      "description": "אובדן מנות או השהיה עשויים להתרחש במחשב, בנתב, בקישור האלחוטי, בספק או לאורך הנתיב לשרת. נדרשת השוואה לאורך זמן וליותר מנקודת יעד אחת.",
+      "symptoms": [
+        "האינטרנט מתנתק לסירוגין",
+        "פינג קופץ",
+        "משחקים נתקעים",
+        "שיחות וידאו נקטעות",
+        "packet loss"
+      ],
+      "keywords": [
+        "packet loss",
+        "אובדן מנות",
+        "ping גבוה",
+        "latency",
+        "ניתוקים",
+        "lag"
+      ],
+      "suggestedChecks": [
+        "בדיקת השהיה ואובדן מנות לשער המקומי וליעד חיצוני",
+        "השוואה בין Ethernet ל-Wi-Fi אם אפשר",
+        "בדיקת אירועי מתאם רשת ושינויים בעוצמת האות",
+        "במקרה מורכב: איסוף עקבת רשת בהסכמה"
+      ],
+      "evidenceNote": "בדיקה ליעד יחיד אינה מספיקה כדי לקבוע היכן התקלה. עקבת רשת עשויה להכיל מידע רגיש ולכן אין לאסוף או לשתף אותה אוטומטית.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcp-ip-connectivity-issues-troubleshooting"
+      ]
+    },
+    {
+      "id": "network.dhcp-address",
+      "title": "המחשב לא מקבל כתובת IP תקינה",
+      "category": "רשת ואינטרנט",
+      "description": "כשל DHCP עשוי להשאיר מתאם ללא כתובת תקינה או עם כתובת APIPA. יש לבדוק אם מדובר ב-Wi-Fi, כבל, נתב, שרת DHCP או תצורה ידנית.",
+      "symptoms": [
+        "כתובת IP מתחילה ב-169.254",
+        "אין כתובת שער",
+        "לא ניתן לקבל כתובת IP",
+        "DHCP לא עובד"
+      ],
+      "keywords": [
+        "dhcp",
+        "169.254",
+        "כתובת ip",
+        "ipconfig",
+        "כתובת אוטומטית",
+        "לא מקבל ip"
+      ],
+      "suggestedChecks": [
+        "בדיקת ipconfig /all ללא חשיפת מזהים מיותרים",
+        "בדיקת מצב המתאם והשער",
+        "בדיקת אירועי DHCP-Client",
+        "השוואה להתקן אחר באותה רשת"
+      ],
+      "evidenceNote": "כתובת 169.254 היא רמז לכשל קבלת תצורה, לא הוכחה שהנתב הוא הגורם.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-server/networking/dhcp/dhcp-top"
+      ]
+    },
+    {
+      "id": "network.proxy-vpn",
+      "title": "אתרים או תוכנות נכשלים בגלל Proxy או VPN",
+      "category": "רשת ואינטרנט",
+      "description": "Proxy, VPN, DNS מאובטח או תוכנת סינון עשויים לשנות ניתוב ופתרון שמות. יש לבדוק את התצורה הפעילה ואת ההבדל בין חיבור עם ובלי המנהרה, בלי להשבית הגנות אוטומטית.",
+      "symptoms": [
+        "רק חלק מהאתרים לא נפתחים",
+        "אחרי VPN אין אינטרנט",
+        "Proxy error",
+        "תוכנה אחת לא מתחברת"
+      ],
+      "keywords": [
+        "proxy",
+        "vpn",
+        "פרוקסי",
+        "מנהרה",
+        "tunnel",
+        "proxy error",
+        "vpn no internet"
+      ],
+      "suggestedChecks": [
+        "בדיקת Proxy של Windows ושל WinHTTP",
+        "בדיקת מתאמי VPN ונתיבי ברירת מחדל",
+        "בדיקת שרתי DNS לפי ממשק",
+        "השוואת תוצאה כשה-VPN מחובר/מנותק רק לפי בחירת המשתמש"
+      ],
+      "evidenceNote": "אין לנתק VPN, לעקוף סינון או לשנות Proxy ללא בקשה מפורשת. אין לאסוף פרטי חשבון או תעבורה.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-server/remote/remote-access/vpn/vpn-overview"
+      ]
+    },
+    {
+      "id": "network.rdp",
+      "title": "חיבור שולחן עבודה מרוחק נכשל",
+      "category": "רשת ואינטרנט",
+      "description": "RDP תלוי בנגישות הרשת, שירותי Remote Desktop, הרשאות, מדיניות, חומת אש ותצורת המחשב המרוחק.",
+      "symptoms": [
+        "Remote Desktop לא מתחבר",
+        "RDP error",
+        "המחשב המרוחק לא זמין",
+        "שולחן עבודה מרוחק נכשל"
+      ],
+      "keywords": [
+        "rdp",
+        "remote desktop",
+        "שולחן עבודה מרוחק",
+        "mstsc",
+        "3389"
+      ],
+      "suggestedChecks": [
+        "בדיקת שם/IP של היעד ופתרון DNS",
+        "בדיקת נגישות TCP לפורט שהוגדר",
+        "בדיקת שירותים ומדיניות RDP במחשב היעד אם יש הרשאה",
+        "בדיקת אירועי TerminalServices"
+      ],
+      "evidenceNote": "אין לפתוח פורטים לאינטרנט או להחליש אימות. בדיקת פורט אינה מאשרת שהמשתמש מורשה להתחבר.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/remote-desktop-disconnected"
+      ]
+    },
+    {
+      "id": "network.shared-folder",
+      "title": "תיקיית רשת או שיתוף SMB אינם נפתחים",
+      "category": "רשת ואינטרנט",
+      "description": "גישה לשיתוף קבצים תלויה ב-DNS, קישוריות, שירותי SMB, הרשאות שיתוף והרשאות NTFS. שגיאות הרשאה שונות מכשל תקשורת.",
+      "symptoms": [
+        "תיקייה משותפת לא נפתחת",
+        "Network path not found",
+        "אין גישה לכונן רשת",
+        "SMB לא עובד"
+      ],
+      "keywords": [
+        "smb",
+        "שיתוף רשת",
+        "network path",
+        "\\\\\\\\",
+        "כונן רשת",
+        "access denied"
+      ],
+      "suggestedChecks": [
+        "בדיקת פתרון שם המחשב המרוחק",
+        "בדיקת TCP לפורט SMB ברשת המקומית בלבד",
+        "הפרדה בין שגיאת הרשאה לשגיאת נתיב/תקשורת",
+        "בדיקת אירועי SMB Client"
+      ],
+      "evidenceNote": "אין להציג סיסמאות, למחוק אישורי כניסה או להפעיל SMB1 כפתרון גורף.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/troubleshoot-smb"
+      ]
+    },
+    {
+      "id": "storage.disk-errors",
+      "title": "שגיאות דיסק, NTFS או פעולות קריאה/כתיבה",
+      "category": "אחסון",
+      "description": "אירועי דיסק, בקר אחסון או NTFS עשויים להצביע על שגיאות I/O, איפוס התקן או פגיעה במערכת הקבצים. יש להעדיף תחילה בדיקות סריקה שאינן מתקנות.",
+      "symptoms": [
+        "שגיאות קריאה וכתיבה",
+        "קבצים נעלמים או נפגמים",
+        "הדיסק נתקע",
+        "Disk error",
+        "NTFS error"
+      ],
+      "keywords": [
+        "disk error",
+        "ntfs",
+        "chkdsk",
+        "event 55",
+        "event 98",
+        "event 129",
+        "event 153",
+        "event 157"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי System של Disk, Ntfs, storahci ו-stornvme",
+        "בדיקת מצב בריאות הכונן ונתוני Reliability אם זמינים",
+        "שקילת chkdsk /scan כבדיקה לאחר אישור",
+        "גיבוי מידע חשוב לפני כל פעולת תיקון"
+      ],
+      "evidenceNote": "אירועי איפוס/ניסיון חוזר עשויים לנבוע מדרייבר, כבל, בקר או התקן. אין להריץ chkdsk /f או /r אוטומטית.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/backup-and-storage/troubleshoot-data-corruption-and-disk-errors"
+      ]
+    },
+    {
+      "id": "storage.smart-warning",
+      "title": "כונן מדווח על מצב בריאות מדאיג",
+      "category": "אחסון",
+      "description": "נתוני SMART או Storage Reliability עשויים להצביע על סיכון לכשל. תמיכה ודיוק הנתונים משתנים בין כוננים, בקרי RAID ו-USB.",
+      "symptoms": [
+        "SMART warning",
+        "הדיסק עומד להיכשל",
+        "Critical warning בכונן",
+        "בריאות SSD נמוכה"
+      ],
+      "keywords": [
+        "smart",
+        "ssd health",
+        "hdd health",
+        "critical warning",
+        "reliability counters",
+        "wear"
+      ],
+      "suggestedChecks": [
+        "איסוף מצב Health ו-Reliability דרך ממשקי Windows אם נתמכים",
+        "בדיקת אירועי אחסון חוזרים",
+        "השוואת נתונים לאורך זמן ובדיקת כלי היצרן",
+        "המלצה לגיבוי מיידי אם יש סימני כשל"
+      ],
+      "evidenceNote": "ערך SMART יחיד או 'Healthy' אינם ערובה. אין לבצע מבחן מאמץ או כתיבה כבדה לכונן חשוד.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storage-reliability-counter"
+      ]
+    },
+    {
+      "id": "system.high-cpu",
+      "title": "תהליך צורך CPU באופן חריג",
+      "category": "ביצועים",
+      "description": "עומס CPU עשוי לנבוע מתהליך משתמש, שירות, עדכון, סריקה, דרייבר או הפרעה. יש למדוד לאורך זמן ולזהות תהליך/תת-מערכת לפני הצעת שינוי.",
+      "symptoms": [
+        "CPU על 100 אחוז",
+        "מאוורר עובד חזק",
+        "המחשב איטי מאוד",
+        "תהליך צורך מעבד"
+      ],
+      "keywords": [
+        "cpu 100",
+        "מעבד 100",
+        "high cpu",
+        "processor usage",
+        "system interrupts"
+      ],
+      "suggestedChecks": [
+        "דגימת CPU לפי תהליך בכמה נקודות זמן",
+        "בדיקת System Interrupts ו-DPC אם יש עומס שאינו משויך לתהליך",
+        "בדיקת אירועי קריסה/עדכון באותו חלון זמן",
+        "השוואת מצב במנוחה לעומס רגיל"
+      ],
+      "evidenceNote": "צילום רגעי אינו מוכיח תהליך בעייתי. אין לסיים תהליכים מערכתיים אוטומטית.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/collect-data-analyze-troubleshoot-performance-scenarios"
+      ]
+    },
+    {
+      "id": "system.disk-100",
+      "title": "השימוש בדיסק נשאר על 100%",
+      "category": "ביצועים",
+      "description": "פעילות דיסק גבוהה יכולה להיגרם מעומס I/O, זיכרון חסר ו-Paging, עדכונים, סריקת אבטחה, כונן איטי או בעיית אחסון.",
+      "symptoms": [
+        "Disk 100%",
+        "השימוש בדיסק 100",
+        "המחשב קופא בזמן פתיחת קבצים",
+        "כונן עובד ללא הפסקה"
+      ],
+      "keywords": [
+        "disk 100",
+        "100% disk",
+        "active time",
+        "disk usage",
+        "paging"
+      ],
+      "suggestedChecks": [
+        "בדיקת Active Time, קצב קריאה/כתיבה וזמן תגובה",
+        "בדיקת תהליכים שמייצרים I/O",
+        "הצלבה עם לחץ זיכרון ו-Paging",
+        "בדיקת אירועי Disk/Ntfs ובדיקת בריאות הכונן"
+      ],
+      "evidenceNote": "Active Time של 100% אינו כשלעצמו הוכחה לכונן תקול; יש לבחון latency ושגיאות.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/collect-data-analyze-troubleshoot-performance-scenarios",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/backup-and-storage/troubleshoot-data-corruption-and-disk-errors"
+      ]
+    },
+    {
+      "id": "system.boot-failure",
+      "title": "Windows אינו עולה או נתקע במסך האתחול",
+      "category": "אתחול ושחזור",
+      "description": "כשל אתחול עשוי לנבוע מעדכון שלא הושלם, קובצי אתחול, דרייבר, התקן חיצוני, דיסק או שינוי Firmware. יש להבחין בין כשל לפני הלוגו, בזמן טעינה ולאחר הכניסה.",
+      "symptoms": [
+        "Windows לא עולה",
+        "תקוע על הלוגו",
+        "מסך שחור בהפעלה",
+        "Preparing Automatic Repair",
+        "Boot device not found"
+      ],
+      "keywords": [
+        "boot failure",
+        "windows לא עולה",
+        "מסך שחור",
+        "automatic repair",
+        "bootmgr",
+        "inaccessible boot device"
+      ],
+      "suggestedChecks": [
+        "תיעוד השלב המדויק שבו האתחול נעצר וקוד השגיאה",
+        "בדיקת אירועי Kernel-Boot ו-Diagnostics-Performance אם Windows עולה",
+        "בדיקת התקני USB ושינויים אחרונים",
+        "במקרה של אי-אתחול: הפניה לכלי Windows Recovery Environment"
+      ],
+      "evidenceNote": "אין לשנות BCD, מחיצות או Registry במצב אוטומטי. פעולות שחזור עלולות להשפיע על נגישות נתונים.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting"
+      ]
+    },
+    {
+      "id": "system.clean-boot-conflict",
+      "title": "תוכנת רקע או שירות צד שלישי גורמים להתנגשות",
+      "category": "יציבות Windows",
+      "description": "אתחול נקי יכול לעזור לבודד שירותים ויישומי Startup של צד שלישי. יש להשתמש בו כהליך בידוד מונחה ולא כפתרון קבוע.",
+      "symptoms": [
+        "בעיה מופיעה רק אחרי הפעלה",
+        "התנגשות תוכנות",
+        "המחשב עובד במצב בטוח",
+        "תוכנה מפריעה לתוכנה אחרת"
+      ],
+      "keywords": [
+        "clean boot",
+        "אתחול נקי",
+        "startup conflict",
+        "שירות צד שלישי",
+        "safe mode"
+      ],
+      "suggestedChecks": [
+        "בדיקת פריטי Startup ושירותים שאינם של Microsoft",
+        "השוואת התנהגות במצב אתחול נקי רק בהנחיית המשתמש",
+        "תיעוד שינוי אחד בכל פעם כדי לבודד גורם",
+        "החזרת מצב האתחול המקורי לאחר הבדיקה"
+      ],
+      "evidenceNote": "אתחול נקי משנה את סביבת ההפעלה ועלול להשבית זמנית תוכנות. אין לבצע בלי אישור והוראות החזרה ברורות.",
+      "sources": [
+        "https://support.microsoft.com/en-us/topic/how-to-perform-a-clean-boot-in-windows-da2f9573-6eec-00ad-2f8a-a97a1807f3dd"
+      ]
+    },
+    {
+      "id": "system.stop-memory-management",
+      "title": "מסך כחול MEMORY_MANAGEMENT",
+      "category": "קריסות מערכת",
+      "description": "קוד BugCheck MEMORY_MANAGEMENT מצביע על כשל בזיכרון/ניהול זיכרון, אך הגורם יכול להיות RAM, דרייבר, קובצי מערכת או חומרה אחרת. יש לאסוף Dump וקוד מלא.",
+      "symptoms": [
+        "MEMORY_MANAGEMENT",
+        "0x0000001A",
+        "מסך כחול memory management",
+        "המחשב קורס בזמן עומס"
+      ],
+      "keywords": [
+        "memory_management",
+        "0x0000001a",
+        "ram error",
+        "זיכרון פגום",
+        "bsod"
+      ],
+      "suggestedChecks": [
+        "איסוף BugCheck code ופרטי Dump",
+        "בדיקת אירועי WHEA ו-PnP בסמוך לקריסה",
+        "בדיקת עדכוני דרייבר/חומרה אחרונים",
+        "הצעת Windows Memory Diagnostic רק לאחר הסבר ואישור"
+      ],
+      "evidenceNote": "אין להפעיל Driver Verifier באופן גורף; Microsoft מזהירה שהוא עלול להאט את המחשב ולגרום לקריסות נוספות.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/stop-code-error-troubleshooting",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-stop-errors-guidance"
+      ]
+    },
+    {
+      "id": "system.stop-whea",
+      "title": "שגיאת WHEA או חומרה מדווחת על שגיאה",
+      "category": "חומרה ויציבות",
+      "description": "אירועי Windows Hardware Error Architecture עשויים להצביע על שגיאת חומרה מתוקנת או לא מתוקנת. יש לבדוק פרטי אירוע, רכיב, תדירות והקשר לעומס.",
+      "symptoms": [
+        "WHEA_UNCORRECTABLE_ERROR",
+        "WHEA Logger",
+        "שגיאת חומרה",
+        "0x124"
+      ],
+      "keywords": [
+        "whea",
+        "whea logger",
+        "0x124",
+        "hardware error",
+        "uncorrectable"
+      ],
+      "suggestedChecks": [
+        "איסוף אירועי WHEA-Logger ופרטי BugCheck",
+        "בדיקת טמפרטורות/מתחים רק ממקור חיישנים נתמך",
+        "בדיקת BIOS/UEFI ודרייברים ששונו לאחרונה",
+        "הצלבה עם בדיקות חומרה של היצרן"
+      ],
+      "evidenceNote": "אירוע WHEA אינו מזהה לבדו רכיב פגום. אין לשנות מתחים או הגדרות Firmware אוטומטית.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/stop-code-error-troubleshooting"
+      ]
+    },
+    {
+      "id": "device.usb",
+      "title": "התקן USB אינו מזוהה או מתנתק",
+      "category": "התקנים ודרייברים",
+      "description": "כשל USB יכול לנבוע מהתקן, כבל, יציאה, מתח, Hub, בקר USB או מנהל התקן. יש להפריד בין התקן יחיד לבעיה כללית במחשב.",
+      "symptoms": [
+        "USB device not recognized",
+        "התקן USB לא מזוהה",
+        "דיסק און קי מתנתק",
+        "התקן מתחבר ומתנתק"
+      ],
+      "keywords": [
+        "usb",
+        "לא מזוהה",
+        "device descriptor request failed",
+        "קוד 43",
+        "usb disconnect"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי Kernel-PnP ו-USBHUB3",
+        "איסוף Hardware ID ו-ProblemCode",
+        "בדיקה ביציאה אחרת וללא Hub אם המשתמש יכול",
+        "השוואה להתקן USB אחר"
+      ],
+      "evidenceNote": "אין להסיר בקרי USB או לשנות הגדרות חיסכון בחשמל אוטומטית; התקן אחסון עלול להיות באמצע כתיבה.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/"
+      ]
+    },
+    {
+      "id": "device.display",
+      "title": "מסך שחור, הבהובים או רזולוציה שגויה",
+      "category": "תצוגה וגרפיקה",
+      "description": "תקלות תצוגה עשויות לנבוע מכבל/מסך, מצב הקרנה, דרייבר GPU, קצב רענון, HDR או קריסת TDR. יש להפריד בין בעיית מסך חיצוני לבעיה במערכת.",
+      "symptoms": [
+        "מסך שחור",
+        "המסך מהבהב",
+        "רזולוציה לא נכונה",
+        "Display driver stopped responding",
+        "מסך לא מזוהה"
+      ],
+      "keywords": [
+        "מסך שחור",
+        "הבהובים",
+        "display",
+        "gpu",
+        "tdr",
+        "nvlddmkm",
+        "amdkmdag",
+        "igfx"
+      ],
+      "suggestedChecks": [
+        "בדיקת מסכים מזוהים ומצב תצוגה",
+        "בדיקת אירועי Display/TDR וגרסת דרייבר",
+        "בדיקת רזולוציה וקצב רענון",
+        "בדיקת כבל/כניסה/מסך נוסף לפי אפשרות"
+      ],
+      "evidenceNote": "אין להסיר דרייבר גרפי או לשנות רזולוציה באופן אוטומטי; מסך שחור יכול למנוע מהמשתמש להחזיר הגדרות.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery"
+      ]
+    },
+    {
+      "id": "device.keyboard-mouse",
+      "title": "מקלדת או עכבר אינם מגיבים",
+      "category": "התקנים ודרייברים",
+      "description": "בעיית קלט עשויה להיות מקומית להתקן, Bluetooth/USB, סוללה, שירות, פריסת שפה או נגישות. יש להבחין בין מקשים בודדים לבין כל הקלט.",
+      "symptoms": [
+        "המקלדת לא עובדת",
+        "העכבר לא מגיב",
+        "מקשים לא מקלידים",
+        "עכבר קופץ"
+      ],
+      "keywords": [
+        "keyboard",
+        "mouse",
+        "מקלדת",
+        "עכבר",
+        "hid",
+        "input device"
+      ],
+      "suggestedChecks": [
+        "בדיקת התקני HID ו-PnP עם שגיאות",
+        "בדיקת חיבור USB/Bluetooth ומצב סוללה אם רלוונטי",
+        "בדיקת פריסת שפה ומקשי נגישות רק לפי תיאור התקלה",
+        "בדיקה עם התקן חלופי אם זמין"
+      ],
+      "evidenceNote": "אין לשנות הגדרות נגישות או להסיר התקני HID בלי לוודא דרך חלופית לשליטה במחשב.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows"
+      ]
+    },
+    {
+      "id": "system.time-sync",
+      "title": "שעה או תאריך של Windows אינם מסתנכרנים",
+      "category": "מערכת ושירותים",
+      "description": "זמן שגוי עשוי להשפיע על אימות TLS, עדכונים, כניסה ושירותים. הגורמים כוללים שירות זמן, שרת NTP, אזור זמן או מדיניות ארגונית.",
+      "symptoms": [
+        "השעה לא נכונה",
+        "תאריך קופץ",
+        "שגיאת תעודה בגלל שעה",
+        "Windows Time לא עובד"
+      ],
+      "keywords": [
+        "time sync",
+        "windows time",
+        "w32time",
+        "ntp",
+        "שעון לא נכון",
+        "תאריך"
+      ],
+      "suggestedChecks": [
+        "בדיקת אזור זמן ומקור סנכרון",
+        "בדיקת שירות Windows Time ומצב peer",
+        "בדיקת אירועי Time-Service",
+        "בדיקת סטיית שעון מול מקור זמן אמין"
+      ],
+      "evidenceNote": "אין לשנות שעון או שרת זמן אוטומטית; מחשב ארגוני עשוי לקבל מדיניות זמן מדומיין.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service"
+      ]
+    },
+    {
+      "id": "system.performance-counters",
+      "title": "מונה ביצועים חסר או Performance Monitor מציג נתונים ריקים",
+      "category": "ביצועים ואבחון",
+      "description": "ספריית Performance Counters פגומה או לא רשומה עשויה לגרום לכלי ניטור להציג נתונים חסרים וליישומים להיכשל באיסוף מדדים.",
+      "symptoms": [
+        "PerfMon ריק",
+        "מונה ביצועים חסר",
+        "Perflib error",
+        "Performance counters unavailable"
+      ],
+      "keywords": [
+        "perflib",
+        "perfmon",
+        "performance counter",
+        "מונה ביצועים",
+        "event 1008",
+        "event 1023"
+      ],
+      "suggestedChecks": [
+        "בדיקת אירועי Perflib",
+        "בדיקת מוני CPU/Memory/Disk בסיסיים",
+        "הצלבה מול כלי ניטור נוסף כדי להפריד בין בעיית מדידה לעומס אמיתי",
+        "הפניה להנחיות TSS לפני תיקון מוני מערכת"
+      ],
+      "evidenceNote": "תיקון או בנייה מחדש של Performance Counters משנה רכיבי מערכת ודורש אישור והרשאות.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/collect-data-analyze-troubleshoot-performance-scenarios"
+      ]
+    },
+    {
+      "id": "app.dotnet-runtime",
+      "title": "תוכנה נכשלת בגלל ‎.NET Runtime או רכיב חסר",
+      "category": "תוכנות ותלויות",
+      "description": "תוכנה עשויה להיכשל כאשר גרסת .NET הנדרשת אינה מותקנת, runtime architecture שגויה או רכיב נלווה חסר. הודעת השגיאה וה-runtimeconfig חיוניים.",
+      "symptoms": [
+        ".NET Runtime missing",
+        "You must install .NET",
+        "The framework was not found",
+        "תוכנה דורשת NET"
+      ],
+      "keywords": [
+        ".net",
+        "dotnet runtime",
+        "framework was not found",
+        "hostfxr",
+        "runtimeconfig",
+        "dotnet"
+      ],
+      "suggestedChecks": [
+        "איסוף נוסח השגיאה וגרסת התוכנה",
+        "בדיקת dotnet --list-runtimes ו-dotnet --info",
+        "בדיקת x86/x64/ARM64 של היישום",
+        "הפניה להורדה הרשמית בלבד לפי גרסת ה-runtime הנדרשת"
+      ],
+      "evidenceNote": "אין להתקין את כל גרסאות .NET ללא הבחנה; יש להתאים את ה-runtime לגרסה ולארכיטקטורה הנדרשת.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet"
+      ]
+    },
+    {
+      "id": "windows.update-error-codes",
+      "title": "קוד שגיאה מסוים ב-Windows Update",
+      "category": "Windows Update",
+      "description": "קודי עדכון שונים יכולים להצביע על בעיית הורדה, רכיבי שירות, הרשאות, מקור קבצים, מקום פנוי או דרייבר. יש לשמור את הקוד המלא ואת ה-KB שנכשל.",
+      "symptoms": [
+        "0x800f081f",
+        "0x800f0831",
+        "0x80070005",
+        "0x80070570",
+        "0x8007000d",
+        "0x80240034",
+        "0xc1900101"
+      ],
+      "keywords": [
+        "0x800f081f",
+        "0x800f0831",
+        "0x80070005",
+        "0x80070570",
+        "0x8007000d",
+        "0x80240034",
+        "0x800f0922",
+        "0xc1900101",
+        "0x800705b4",
+        "0x8024402f"
+      ],
+      "suggestedChecks": [
+        "זיהוי קוד מדויק, KB, שלב התקנה וגרסת Build",
+        "מיפוי קוד השגיאה למאמר Microsoft המתאים",
+        "בדיקת CBS ו-WindowsUpdate logs לפי הצורך",
+        "הצגת פתרון מדורג; לא לבצע איפוס רכיבים גורף"
+      ],
+      "evidenceNote": "אותו קוד עשוי להופיע בהקשרים שונים. אין להחיל פתרון כללי לפני התאמתו לגרסה וללוגים.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/windows-update-errors",
+        "https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/troubleshoot-problems-updating-windows"
+      ]
+    },
+    {
+      "id": "system.event-log-service",
+      "title": "יומן האירועים אינו נפתח או שירות Event Log נכשל",
+      "category": "מערכת ושירותים",
+      "description": "שירות Windows Event Log, הרשאות או קובצי יומן פגומים עלולים למנוע צפייה באירועים או איסוף ראיות. יש להבחין בין ממשק Event Viewer לבין שירות הרישום עצמו.",
+      "symptoms": [
+        "Event Viewer לא נפתח",
+        "Windows Event Log stopped",
+        "יומן אירועים ריק",
+        "שגיאה בשירות Event Log"
+      ],
+      "keywords": [
+        "event viewer",
+        "windows event log",
+        "wevtsvc",
+        "יומן אירועים",
+        "event log"
+      ],
+      "suggestedChecks": [
+        "בדיקת מצב שירות Windows Event Log",
+        "בדיקת אירועי Service Control Manager",
+        "בדיקת פתיחת ערוצים מרכזיים והרשאות קריאה",
+        "שמירת פרטי שגיאה לפני ניסיון תיקון"
+      ],
+      "evidenceNote": "אין למחוק קובצי EVTX או לאפס יומנים. יומנים עשויים להיות חיוניים לחקירת התקלה.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging"
+      ]
+    },
+    {
+      "id": "security.defender-update",
+      "title": "Microsoft Defender אינו מעדכן חתימות",
+      "category": "אבטחה",
+      "description": "כשל עדכון חתימות עשוי להיות קשור לרשת, Windows Update, שירותי Defender, מדיניות או מוצר אבטחה אחר. יש לבדוק מצב ומקור עדכון לפני שינוי הגנה.",
+      "symptoms": [
+        "Defender לא מתעדכן",
+        "Security intelligence update failed",
+        "חתימות וירוסים ישנות",
+        "0x80070643 Defender"
+      ],
+      "keywords": [
+        "defender update",
+        "security intelligence",
+        "חתימות",
+        "mpam",
+        "0x80070643",
+        "windows security"
+      ],
+      "suggestedChecks": [
+        "בדיקת מצב חתימות וזמן העדכון האחרון",
+        "בדיקת שירותי Defender ו-Windows Update",
+        "בדיקת אירועי Defender Operational",
+        "בדיקת קישוריות לשרתי העדכון הרשמיים"
+      ],
+      "evidenceNote": "אין להשבית הגנה בזמן אמת או להסיר אנטי-וירוס אחר באופן אוטומטי.",
+      "sources": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus"
+      ]
+    },
+    {
+      "id": "device.bluetooth-pairing",
+      "title": "Bluetooth מופיע אך צימוד התקן נכשל",
+      "category": "התקנים ודרייברים",
+      "description": "כאשר המתאם פעיל אך צימוד נכשל, יש לבדוק מצב discoverable, התקן שכבר מצומד למכשיר אחר, שירות, מנהל התקן ותאימות פרופיל Bluetooth.",
+      "symptoms": [
+        "Bluetooth לא מצליח לצמד",
+        "Pairing failed",
+        "אוזניות לא מופיעות",
+        "ההתקן מופיע אך לא מתחבר"
+      ],
+      "keywords": [
+        "pairing failed",
+        "bluetooth pairing",
+        "צימוד",
+        "אוזניות לא מופיעות",
+        "bluetooth device"
+      ],
+      "suggestedChecks": [
+        "בדיקת מצב מתאם ושירות Bluetooth",
+        "בדיקת התקן PnP ואירועים",
+        "בדיקה שההתקן במצב צימוד ואינו מחובר למכשיר אחר",
+        "הסרת צימוד ישן רק לאחר אישור"
+      ],
+      "evidenceNote": "אין למחוק את כל התקני Bluetooth או לאפס הגדרות רשת כצעד ראשון.",
+      "sources": [
+        "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-problems-in-windows"
       ]
     }
   ]
