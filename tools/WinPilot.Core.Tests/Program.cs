@@ -104,6 +104,9 @@ var toolCatalog = DiagnosticToolCatalog.Parse(File.ReadAllText(Path.Combine("dat
 Check("diagnostic tool catalog loads with broad coverage", toolCatalog.Tools.Count >= 40);
 Check("diagnostic tool IDs are unique", toolCatalog.Tools.Select(x => x.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() == toolCatalog.Tools.Count);
 Check("all catalog tools have a scenario mapping", toolCatalog.Tools.All(x => x.ScenarioIds.Count > 0));
+var knownScenarioIds = JsonDocument.Parse(File.ReadAllText(Path.Combine("data", "diagnostics", "catalog.json"))).RootElement.GetProperty("entries").EnumerateArray().Select(x => x.GetProperty("id").GetString()!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+var mappedScenarioIds = toolCatalog.Tools.SelectMany(x => x.ScenarioIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
+Check("every known diagnostic scenario has at least one mapped tool", knownScenarioIds.All(mappedScenarioIds.Contains));
 Check("diagnostic tool recommendation maps Explorer hang to Process Monitor and Event Viewer",
     DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "event-viewer") &&
     DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "sysinternals-process-monitor"));
