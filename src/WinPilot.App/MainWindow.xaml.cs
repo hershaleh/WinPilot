@@ -81,6 +81,12 @@ public partial class MainWindow : Window
 
             var matches = _diagnosticService.AnalyzeDescription(description, snapshot.Entries);
             DiagnosticResultsItems.ItemsSource = matches;
+            var recommendedTools = DiagnosticToolCatalog.GetRecommendedTools(_diagnosticTools, matches.Select(match => match.Entry.Id));
+            DiagnosticToolsItems.ItemsSource = recommendedTools.Count > 0 ? recommendedTools : _diagnosticTools;
+            DiagnosticToolsSearchBox.Text = string.Empty;
+            DiagnosticToolsStatusText.Text = recommendedTools.Count > 0
+                ? $"כלים רלוונטיים להתאמות שנמצאו: {recommendedTools.Count} מתוך {_diagnosticTools.Count}. אפשר לחפש בכל המאגר."
+                : $"לא נמצאה התאמת כלי ישירה; מוצגים כל {_diagnosticTools.Count} הכלים.";
             DiagnosticCatalogVersionText.Text = $"מאגר {snapshot.CatalogVersion} · {snapshot.Entries.Count} תקלות";
             DiagnosticStatusText.Text = matches.Count == 0
                 ? "לא נמצאה התאמה מספקת במאגר. אפשר לנסח מחדש או להרחיב פרטים."
@@ -140,8 +146,11 @@ public partial class MainWindow : Window
     {
         if (DiagnosticToolsItems is null) return;
         var query = DiagnosticToolsSearchBox.Text.Trim();
+        var source = DiagnosticToolsItems.ItemsSource as IEnumerable<DiagnosticToolDefinition> ?? _diagnosticTools;
+        if (!string.IsNullOrWhiteSpace(query))
+            source = _diagnosticTools;
         DiagnosticToolsItems.ItemsSource = string.IsNullOrWhiteSpace(query)
-            ? _diagnosticTools
+            ? source
             : _diagnosticTools.Where(tool => $"{tool.Name} {tool.Category} {tool.Description} {tool.Notes} {string.Join(" ", tool.ScenarioIds)}".Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
     }
 
@@ -150,6 +159,12 @@ public partial class MainWindow : Window
         if (sender is not FrameworkElement { Tag: DiagnosticToolDefinition tool }) return;
         try
         {
+            if (tool.LaunchKind == "CopyCommand")
+            {
+                Clipboard.SetText(tool.Target);
+                DiagnosticToolsStatusText.Text = $"הפקודה של {tool.Name} הועתקה בלבד; WinPilot לא הריץ אותה.";
+                return;
+            }
             if (tool.LaunchKind == "External")
             {
                 Process.Start(new ProcessStartInfo(tool.Target) { UseShellExecute = true });
@@ -185,13 +200,6 @@ public partial class MainWindow : Window
         {
             ShowThemedDialog("לא ניתן לפתוח את הכלי", ex.Message);
         }
-    }
-
-    private void CopyDiagnosticTool_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: DiagnosticToolDefinition { LaunchKind: "CopyCommand" } tool }) return;
-        Clipboard.SetText(tool.Target);
-        DiagnosticToolsStatusText.Text = $"הפקודה של {tool.Name} הועתקה. היא לא הורצה; יש לבדוק אותה לפני הפעלה.";
     }
 
     private void HiddenNav_Click(object sender, RoutedEventArgs e) => ShowPage(HiddenPage, "הגדרות ויכולות נסתרות");
