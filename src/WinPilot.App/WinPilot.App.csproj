@@ -9,6 +9,9 @@
     <AssemblyName>WinPilot</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="..\\..\\data\\diagnostics\\tools.json" Link="Data\\diagnostics-tools.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\WinPilot.Core\WinPilot.Core.csproj" />
   </ItemGroup>
 </Project>
