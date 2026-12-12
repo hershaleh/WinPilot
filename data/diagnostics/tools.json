@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.12.3",
+  "catalogVersion": "2026.12.12.4",
   "updatedUtc": "2026-12-12T00:00:00Z",
   "description": "Curated Windows diagnostics and investigation tools. Launching a tool does not mean WinPilot has collected its output.",
   "sources": [
@@ -924,6 +924,169 @@
         "device.keyboard-mouse"
       ],
       "notes": "שינוי הגדרות נעשה על ידי המשתמש."
+    },
+    {
+      "id": "windows-release-health",
+      "name": "Windows Release Health",
+      "category": "מאגרי ידע רשמיים",
+      "description": "מאגר Microsoft של בעיות ידועות, חסימות שדרוג, תקלות ועדכונים לפי גרסת Windows.",
+      "launchKind": "External",
+      "target": "https://learn.microsoft.com/windows/release-health/",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "windows.update-failures",
+        "windows.update-error-codes",
+        "system.device-errors"
+      ],
+      "notes": "יש להתאים את הממצא לגרסה ול-build; סטטוס Reported אינו אישור שהתקלה משפיעה על המחשב."
+    },
+    {
+      "id": "microsoft-update-catalog",
+      "name": "Microsoft Update Catalog",
+      "category": "מאגרי ידע רשמיים",
+      "description": "חיפוש עדכונים, מנהלי התקנים ו-KB לפי מזהה או דגם.",
+      "launchKind": "External",
+      "target": "https://www.catalog.update.microsoft.com/",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "windows.update-failures",
+        "windows.update-error-codes",
+        "device.display",
+        "system.device-errors"
+      ],
+      "notes": "אין להתקין עדכון לפני אימות התאמה מדויקת לחומרה ולגרסת Windows."
+    },
+    {
+      "id": "intel-dsa",
+      "name": "Intel Driver & Support Assistant",
+      "category": "תמיכת יצרנים",
+      "description": "כלי Intel לזיהוי רכיבי Intel והצגת עדכוני תוכנה ומנהלי התקנים נתמכים.",
+      "launchKind": "External",
+      "target": "https://www.intel.com/content/www/us/en/support/detect.html",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "device.display",
+        "device.bluetooth",
+        "network.wifi",
+        "system.device-errors"
+      ],
+      "notes": "דורש התקנה ושירות מקומי; לא כל מוצר Intel נתמך. עדכונים אינם מותקנים אוטומטית על ידי WinPilot."
+    },
+    {
+      "id": "asus-support",
+      "name": "ASUS Support / Download Center",
+      "category": "תמיכת יצרנים",
+      "description": "חיפוש מנהלי התקנים, BIOS, קושחה, מדריכים וכלי שירות לפי דגם מדויק.",
+      "launchKind": "External",
+      "target": "https://www.asus.com/support/downloadcenter/",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "device.display",
+        "device.audio",
+        "device.usb",
+        "system.device-errors",
+        "system.boot-failure"
+      ],
+      "notes": "יש לבחור דגם מדויק; BIOS וקושחה הם עדכונים בסיכון גבוה ואין להתקינם אוטומטית."
+    },
+    {
+      "id": "amd-support",
+      "name": "AMD Support",
+      "category": "תמיכת יצרנים",
+      "description": "מאגר רשמי של מנהלי התקנים, תוכנות, מדריכים ומשאבי תמיכה למוצרי AMD.",
+      "launchKind": "External",
+      "target": "https://www.amd.com/en/support.html",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "device.display",
+        "system.device-errors",
+        "app.crashes"
+      ],
+      "notes": "יש לוודא התאמת מוצר וגרסה; הסרה/התקנה של מנהלי התקנים משנה את המערכת."
+    },
+    {
+      "id": "nvidia-drivers",
+      "name": "NVIDIA Driver Downloads",
+      "category": "תמיכת יצרנים",
+      "description": "חיפוש מנהלי התקנים רשמיים לפי דגם GPU ומערכת הפעלה.",
+      "launchKind": "External",
+      "target": "https://www.nvidia.com/en-us/drivers/",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "device.display",
+        "app.crashes",
+        "system.device-errors"
+      ],
+      "notes": "יש לוודא דגם GPU, סוג דרייבר וגרסת Windows לפני הורדה."
+    },
+    {
+      "id": "dell-diagnostics",
+      "name": "Dell PC Diagnostics / SupportAssist",
+      "category": "אבחון יצרנים",
+      "description": "בדיקות חומרה מקוונות ובדיקות דרך SupportAssist למחשבי Dell נתמכים.",
+      "launchKind": "External",
+      "target": "https://www.dell.com/support/home/en-il/quicktest",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "storage.disk-errors",
+        "storage.smart-warning",
+        "system.memory-pressure",
+        "device.display",
+        "device.audio"
+      ],
+      "notes": "רק למחשבי Dell נתמכים; חלק מהבדיקות דורשות מנהל, התקנה או אינטראקציה ויכולות להפעיל תיקונים."
+    },
+    {
+      "id": "hp-diagnostics",
+      "name": "HP PC Hardware Diagnostics",
+      "category": "אבחון יצרנים",
+      "description": "כלי בדיקות חומרה של HP מתוך Windows או מחוץ למערכת ההפעלה.",
+      "launchKind": "External",
+      "target": "https://support.hp.com/il-he/help/hp-pc-hardware-diagnostics",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "storage.disk-errors",
+        "storage.smart-warning",
+        "system.memory-pressure",
+        "device.display",
+        "device.audio"
+      ],
+      "notes": "רק למחשבי HP נתמכים; בדיקות מסוימות דורשות אתחול או כלי מותקן."
+    },
+    {
+      "id": "lenovo-diagnostics",
+      "name": "Lenovo Diagnostics",
+      "category": "אבחון יצרנים",
+      "description": "בחירת כלי אבחון Windows או כלי אתחול לפי סוג התקלה והיכולת לאתחל.",
+      "launchKind": "External",
+      "target": "https://pcsupport.lenovo.com/us/en/solutions/diagnose",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": true,
+      "scenarioIds": [
+        "storage.disk-errors",
+        "storage.smart-warning",
+        "system.memory-pressure",
+        "device.display",
+        "system.blue-screen"
+      ],
+      "notes": "רק למחשבי Lenovo נתמכים; כלי אתחול דורש USB ואתחול."
     }
   ]
 }
