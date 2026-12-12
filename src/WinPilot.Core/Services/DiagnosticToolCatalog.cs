@@ -11,7 +11,7 @@ public static class DiagnosticToolCatalog
     {
         "eventvwr.msc", "perfmon /rel", "perfmon.exe", "resmon.exe", "devmgmt.msc",
         "services.msc", "taskschd.msc", "wf.msc", "ms-settings:windowsdefender",
-        "ms-settings:troubleshoot", "ms-settings:windowsupdate", "msinfo32.exe", "dxdiag.exe", "mdsched.exe", "ms-settings:activation", "ms-settings:bluetooth", "ms-settings:sound", "ms-settings:printers", "ms-settings:privacy-webcam", "ms-settings:search"
+        "ms-settings:troubleshoot", "ms-settings:windowsupdate", "msinfo32.exe", "dxdiag.exe", "mdsched.exe", "ms-settings:activation", "ms-settings:bluetooth", "ms-settings:sound", "ms-settings:printers", "ms-settings:privacy-webcam", "ms-settings:search", "ms-settings:storagesense", "ms-settings:devices"
     };
 
     public static DiagnosticToolCatalogSnapshot Load(string? path = null)
