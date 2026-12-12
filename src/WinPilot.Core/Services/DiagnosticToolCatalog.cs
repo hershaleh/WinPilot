@@ -11,13 +11,19 @@ public static class DiagnosticToolCatalog
     {
         "eventvwr.msc", "perfmon /rel", "perfmon.exe", "resmon.exe", "devmgmt.msc",
         "services.msc", "taskschd.msc", "wf.msc", "ms-settings:windowsdefender",
-        "ms-settings:troubleshoot", "ms-settings:windowsupdate", "msinfo32.exe", "dxdiag.exe", "mdsched.exe"
+        "ms-settings:troubleshoot", "ms-settings:windowsupdate", "msinfo32.exe", "dxdiag.exe", "mdsched.exe", "ms-settings:activation", "ms-settings:bluetooth", "ms-settings:sound", "ms-settings:printers", "ms-settings:privacy-webcam", "ms-settings:search"
     };
 
     public static DiagnosticToolCatalogSnapshot Load(string? path = null)
     {
         path ??= Path.Combine(AppContext.BaseDirectory, "Data", "diagnostics-tools.json");
         return Parse(File.ReadAllText(path));
+    }
+
+    public static IReadOnlyList<DiagnosticToolDefinition> GetRecommendedTools(IEnumerable<DiagnosticToolDefinition> tools, IEnumerable<string> scenarioIds)
+    {
+        var ids = scenarioIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return tools.Where(tool => tool.ScenarioIds.Any(ids.Contains)).ToArray();
     }
 
     public static DiagnosticToolCatalogSnapshot Parse(string json)
