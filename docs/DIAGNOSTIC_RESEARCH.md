@@ -147,3 +147,13 @@ Current catalog coverage includes:
 - WPR/WPA may require the Windows Performance Toolkit; ETW traces can contain sensitive activity and need explicit, bounded collection workflows.
 - TSS is advanced, opt-in support tooling. It may require elevated PowerShell and collect broad, potentially sensitive diagnostic data. WinPilot only links to Microsoft's documentation.
 - A catalog entry does not imply that the utility is installed, available on every Windows edition, or validated on this specific PC. Runtime availability checks and on-device validation remain future work.
+
+
+## Curated knowledge-source registry
+
+A source registry now lives at `data/diagnostics/sources.json`. It separates:
+- **Official**: Microsoft Support/Learn, Windows Release Health, Sysinternals, TSS, WPT and Microsoft Update Catalog.
+- **Vendor**: Intel, ASUS, AMD, NVIDIA, Dell, HP and Lenovo support/diagnostics.
+- **Community**: Microsoft Q&A, Sysinternals forums, Super User, Stack Overflow, GitHub projects and Reddit WindowsHelp.
+
+Official and vendor documentation are preferred for confirmed compatibility and remediation. Vendor downloads require exact model matching. Community reports and GitHub scripts are leads only; code must be audited for license, security and maintenance before reuse. The registry is manually curated, not a crawler or a claim that all public knowledge bases have been imported.
