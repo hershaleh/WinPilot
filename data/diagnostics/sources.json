@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.12.1",
+  "updatedUtc": "2026-12-12T00:00:00Z",
+  "policy": "Official sources are preferred for confirmed fixes. Vendor tools must match the exact hardware model. Community posts and repositories are hypotheses or implementation references only; corroborate before adding advice. This registry is curated and does not imply automatic crawling.",
+  "sources": [
+    {
+      "id": "microsoft-windows-support",
+      "name": "Microsoft Support – Windows troubleshooting",
+      "trustTier": "Official",
+      "coverage": "Windows built-in troubleshooters, Get Help, Event Viewer and support guidance.",
+      "url": "https://support.microsoft.com/en-us/windows"
+    },
+    {
+      "id": "microsoft-learn-diagnostics",
+      "name": "Microsoft Learn – Windows Diagnostics",
+      "trustTier": "Official",
+      "coverage": "Windows Error Reporting, events, ETW, WPR and WPA technical documentation.",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/diagnostics"
+    },
+    {
+      "id": "windows-release-health",
+      "name": "Windows Release Health",
+      "trustTier": "Official",
+      "coverage": "Known issues, resolved issues, safeguards and release-specific information.",
+      "url": "https://learn.microsoft.com/windows/release-health/"
+    },
+    {
+      "id": "msdt-deprecation",
+      "name": "MSDT deprecation guidance",
+      "trustTier": "Official",
+      "coverage": "Which legacy troubleshooters moved to Get Help or are being retired.",
+      "url": "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features-resources"
+    },
+    {
+      "id": "sysinternals",
+      "name": "Microsoft Sysinternals",
+      "trustTier": "Official",
+      "coverage": "Official utilities, documentation, updates and troubleshooting examples.",
+      "url": "https://learn.microsoft.com/sysinternals/"
+    },
+    {
+      "id": "microsoft-tss",
+      "name": "Microsoft TSS",
+      "trustTier": "Official",
+      "coverage": "Advanced Microsoft support data collection workflows and prerequisites.",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-tss/introduction-to-troubleshootingscript-toolset-tss"
+    },
+    {
+      "id": "windows-performance-toolkit",
+      "name": "Windows Performance Toolkit",
+      "trustTier": "Official",
+      "coverage": "WPR/WPA documentation for performance tracing and analysis.",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/"
+    },
+    {
+      "id": "microsoft-update-catalog",
+      "name": "Microsoft Update Catalog",
+      "trustTier": "Official",
+      "coverage": "Search for Windows updates, KBs and device driver packages.",
+      "url": "https://www.catalog.update.microsoft.com/"
+    },
+    {
+      "id": "intel-support",
+      "name": "Intel Support and Driver & Support Assistant",
+      "trustTier": "Vendor",
+      "coverage": "Intel component support, supported drivers, release notes and hardware-specific guidance.",
+      "url": "https://www.intel.com/content/www/us/en/support/detect.html"
+    },
+    {
+      "id": "asus-support",
+      "name": "ASUS Support",
+      "trustTier": "Vendor",
+      "coverage": "Motherboard and PC model-specific drivers, BIOS, firmware, manuals and utilities.",
+      "url": "https://www.asus.com/support/downloadcenter/"
+    },
+    {
+      "id": "amd-support",
+      "name": "AMD Support",
+      "trustTier": "Vendor",
+      "coverage": "AMD processor, chipset and graphics driver documentation and utilities.",
+      "url": "https://www.amd.com/en/support.html"
+    },
+    {
+      "id": "nvidia-support",
+      "name": "NVIDIA Drivers",
+      "trustTier": "Vendor",
+      "coverage": "Official GPU driver search and release information.",
+      "url": "https://www.nvidia.com/en-us/drivers/"
+    },
+    {
+      "id": "dell-diagnostics",
+      "name": "Dell Diagnostics",
+      "trustTier": "Vendor",
+      "coverage": "Dell hardware diagnostics and SupportAssist guidance for supported devices.",
+      "url": "https://www.dell.com/support/home/en-il/quicktest"
+    },
+    {
+      "id": "hp-diagnostics",
+      "name": "HP PC Hardware Diagnostics",
+      "trustTier": "Vendor",
+      "coverage": "HP Windows and UEFI hardware diagnostics for supported devices.",
+      "url": "https://support.hp.com/il-he/help/hp-pc-hardware-diagnostics"
+    },
+    {
+      "id": "lenovo-diagnostics",
+      "name": "Lenovo Diagnostics",
+      "trustTier": "Vendor",
+      "coverage": "Lenovo Windows and bootable hardware diagnostic utilities.",
+      "url": "https://pcsupport.lenovo.com/us/en/solutions/diagnose"
+    },
+    {
+      "id": "microsoft-qa",
+      "name": "Microsoft Q&A",
+      "trustTier": "Community",
+      "coverage": "Community troubleshooting discussions; useful for leads, not authoritative confirmation.",
+      "url": "https://learn.microsoft.com/en-us/answers/"
+    },
+    {
+      "id": "sysinternals-forums",
+      "name": "Sysinternals Community",
+      "trustTier": "Community",
+      "coverage": "Community discussion of Sysinternals behavior and troubleshooting cases.",
+      "url": "https://forum.sysinternals.com/"
+    },
+    {
+      "id": "superuser",
+      "name": "Super User",
+      "trustTier": "Community",
+      "coverage": "Windows and desktop troubleshooting experience; corroborate all fixes.",
+      "url": "https://superuser.com/"
+    },
+    {
+      "id": "stackoverflow",
+      "name": "Stack Overflow",
+      "trustTier": "Community",
+      "coverage": "Developer-focused reports for Windows APIs, services, runtimes and application failures.",
+      "url": "https://stackoverflow.com/"
+    },
+    {
+      "id": "github-projects",
+      "name": "GitHub open-source projects",
+      "trustTier": "Community",
+      "coverage": "Reference implementations and issue reports; inspect license, maintenance, security and code before reuse.",
+      "url": "https://github.com/"
+    },
+    {
+      "id": "reddit-windowshelp",
+      "name": "Reddit WindowsHelp",
+      "trustTier": "Community",
+      "coverage": "User-reported symptoms and workarounds; treat as low-confidence hypotheses only.",
+      "url": "https://www.reddit.com/r/WindowsHelp/"
+    },
+    {
+      "id": "windows-admin-toolkit",
+      "name": "Windows Admin Toolkit reference",
+      "trustTier": "Community",
+      "coverage": "Reference scripts and command organization; do not execute or import without code and license review.",
+      "url": "https://github.com/scardotdev/WindowsAdminToolkit"
+    },
+    {
+      "id": "windows-diagnostic-toolkit",
+      "name": "Windows Diagnostics Toolkit reference",
+      "trustTier": "Community",
+      "coverage": "Reference diagnostic scripts and implementation ideas; audit before reuse.",
+      "url": "https://github.com/0x0bug/windows-diagnostics-toolkit"
+    },
+    {
+      "id": "windows-diagnostic-suite",
+      "name": "Windows Diagnostic Suite reference",
+      "trustTier": "Community",
+      "coverage": "Reference diagnostic project; review maintenance and license before reuse.",
+      "url": "https://github.com/unupunct/Windows-Diagnostic-Suite"
+    },
+    {
+      "id": "windows-troubleshooting-scripts",
+      "name": "Windows troubleshooting scripts reference",
+      "trustTier": "Community",
+      "coverage": "Community scripts for Windows troubleshooting; treat as untrusted code until reviewed.",
+      "url": "https://github.com/rizakorkusuz/windows-troubleshooting-scripts"
+    }
+  ]
+}
