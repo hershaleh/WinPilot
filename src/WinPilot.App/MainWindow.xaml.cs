@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly DiagnosticKnowledgeRepository _diagnosticRepository = new();
     private readonly DiagnosticProbeService _diagnosticProbeService = new();
     private IReadOnlyList<DiagnosticToolDefinition> _diagnosticTools = [];
+    private IReadOnlyList<DiagnosticToolDefinition> _currentDiagnosticToolSet = [];
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -34,6 +35,7 @@ public partial class MainWindow : Window
         {
             var toolCatalog = DiagnosticToolCatalog.Load();
             _diagnosticTools = toolCatalog.Tools;
+            _currentDiagnosticToolSet = _diagnosticTools;
             DiagnosticToolsItems.ItemsSource = _diagnosticTools;
             DiagnosticToolsStatusText.Text = $"מאגר כלי אבחון {toolCatalog.CatalogVersion} · {_diagnosticTools.Count} כלים · {toolCatalog.Sources.Count} מקורות רשמיים";
         }
@@ -82,7 +84,8 @@ public partial class MainWindow : Window
             var matches = _diagnosticService.AnalyzeDescription(description, snapshot.Entries);
             DiagnosticResultsItems.ItemsSource = matches;
             var recommendedTools = DiagnosticToolCatalog.GetRecommendedTools(_diagnosticTools, matches.Select(match => match.Entry.Id));
-            DiagnosticToolsItems.ItemsSource = recommendedTools.Count > 0 ? recommendedTools : _diagnosticTools;
+            _currentDiagnosticToolSet = recommendedTools.Count > 0 ? recommendedTools : _diagnosticTools;
+            DiagnosticToolsItems.ItemsSource = _currentDiagnosticToolSet;
             DiagnosticToolsSearchBox.Text = string.Empty;
             DiagnosticToolsStatusText.Text = recommendedTools.Count > 0
                 ? $"כלים רלוונטיים להתאמות שנמצאו: {recommendedTools.Count} מתוך {_diagnosticTools.Count}. אפשר לחפש בכל המאגר."
@@ -146,12 +149,9 @@ public partial class MainWindow : Window
     {
         if (DiagnosticToolsItems is null) return;
         var query = DiagnosticToolsSearchBox.Text.Trim();
-        var source = DiagnosticToolsItems.ItemsSource as IEnumerable<DiagnosticToolDefinition> ?? _diagnosticTools;
-        if (!string.IsNullOrWhiteSpace(query))
-            source = _diagnosticTools;
         DiagnosticToolsItems.ItemsSource = string.IsNullOrWhiteSpace(query)
-            ? source
-            : _diagnosticTools.Where(tool => $"{tool.Name} {tool.Category} {tool.Description} {tool.Notes} {string.Join(" ", tool.ScenarioIds)}".Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            ? _currentDiagnosticToolSet
+            : _currentDiagnosticToolSet.Where(tool => $"{tool.Name} {tool.Category} {tool.Description} {tool.Notes} {string.Join(" ", tool.ScenarioIds)}".Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
     }
 
     private void OpenDiagnosticTool_Click(object sender, RoutedEventArgs e)
@@ -191,6 +191,14 @@ public partial class MainWindow : Window
                 "msinfo32.exe" => ("msinfo32.exe", ""),
                 "dxdiag.exe" => ("dxdiag.exe", ""),
                 "mdsched.exe" => ("mdsched.exe", ""),
+                "ms-settings:activation" => ("ms-settings:activation", ""),
+                "ms-settings:bluetooth" => ("ms-settings:bluetooth", ""),
+                "ms-settings:sound" => ("ms-settings:sound", ""),
+                "ms-settings:printers" => ("ms-settings:printers", ""),
+                "ms-settings:privacy-webcam" => ("ms-settings:privacy-webcam", ""),
+                "ms-settings:search" => ("ms-settings:search", ""),
+                "ms-settings:storagesense" => ("ms-settings:storagesense", ""),
+                "ms-settings:devices" => ("ms-settings:devices", ""),
                 _ => throw new InvalidOperationException("יעד הפעלה אינו מאושר.")
             };
             if (tool.MayChangeSystem && MessageBox.Show(this, tool.Notes + Environment.NewLine + Environment.NewLine + "להמשיך לפתיחת הכלי?", "אישור פתיחת כלי אבחון", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
