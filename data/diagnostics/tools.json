@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.12.2",
+  "catalogVersion": "2026.12.12.3",
   "updatedUtc": "2026-12-12T00:00:00Z",
   "description": "Curated Windows diagnostics and investigation tools. Launching a tool does not mean WinPilot has collected its output.",
   "sources": [
@@ -101,7 +101,8 @@
         "device.display",
         "device.audio",
         "device.camera",
-        "device.bluetooth"
+        "device.bluetooth",
+        "device.keyboard-mouse"
       ],
       "notes": "עדכון, השבתה והסרה של מנהל התקן משנים את המערכת; WinPilot רק פותח את הכלי."
     },
@@ -259,26 +260,6 @@
         "system.blue-screen"
       ],
       "notes": "הפעלת הבדיקה מחייבת אתחול; יש לשמור עבודה ולאשר במפורש."
-    },
-    {
-      "id": "get-help",
-      "name": "אפליקציית Get Help",
-      "category": "תמיכה",
-      "description": "שער התמיכה של Microsoft ופותרי הבעיות החדשים.",
-      "launchKind": "Open",
-      "target": "ms-settings:troubleshoot",
-      "risk": "נמוך",
-      "requiresAdministrator": false,
-      "mayChangeSystem": false,
-      "scenarioIds": [
-        "device.audio",
-        "device.bluetooth",
-        "device.camera",
-        "device.printer",
-        "network.no-internet",
-        "windows.update-failures"
-      ],
-      "notes": "אין ממשק אוטומציה נתמך להפקת תוצאות מתוך האפליקציה; המשתמש מפעיל את הפותר."
     },
     {
       "id": "sfc-verify",
@@ -836,6 +817,113 @@
         "system.search"
       ],
       "notes": "שינוי אפשרויות אינדוקס נעשה בידי המשתמש."
+    },
+    {
+      "id": "network-packet-loss",
+      "name": "בדיקת אובדן מנות",
+      "category": "רשת ואינטרנט",
+      "description": "בדיקת זמינות ויציבות תגובה לאורך סדרת בקשות ICMP.",
+      "launchKind": "CopyCommand",
+      "target": "ping -n 20 1.1.1.1",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.packet-loss",
+        "network.no-internet"
+      ],
+      "notes": "החלף כתובת לפי הצורך; חסימת ICMP ברשת היעד עלולה להיראות כאובדן מנות."
+    },
+    {
+      "id": "smb-diagnostics",
+      "name": "בדיקת שיתופי SMB",
+      "category": "רשת ואינטרנט",
+      "description": "הצגת חיבורי SMB, מיפויי כוננים והגדרות לקוח שיתוף קבצים.",
+      "launchKind": "CopyCommand",
+      "target": "Get-SmbConnection; Get-SmbMapping; Get-SmbClientConfiguration | Select-Object EnableSecuritySignature, RequireSecuritySignature",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.shared-folder"
+      ],
+      "notes": "חלק מהפקודות אינן זמינות בכל מהדורות Windows; הפלט עשוי לחשוף שמות שרתים ומשתמשים."
+    },
+    {
+      "id": "rdp-diagnostics",
+      "name": "בדיקת שירות Remote Desktop",
+      "category": "רשת ואינטרנט",
+      "description": "בדיקת מצב שירות RDP והאזנה בפורט ברירת המחדל.",
+      "launchKind": "CopyCommand",
+      "target": "Get-Service TermService; Get-NetTCPConnection -LocalPort 3389 -State Listen -ErrorAction SilentlyContinue",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "network.rdp"
+      ],
+      "notes": "הפקודה מציגה מצב בלבד; אין להפעיל או לפתוח RDP אוטומטית."
+    },
+    {
+      "id": "storage-settings",
+      "name": "הגדרות אחסון",
+      "category": "אחסון",
+      "description": "פתיחת מסך האחסון וניהול שטח פנוי של Windows.",
+      "launchKind": "Open",
+      "target": "ms-settings:storagesense",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "storage.low-space"
+      ],
+      "notes": "מחיקה וניקוי מתבצעים רק על ידי המשתמש."
+    },
+    {
+      "id": "compatibility-settings",
+      "name": "פותר תאימות תוכניות",
+      "category": "תוכנות",
+      "description": "פתיחת דף פותרי הבעיות; פותר תאימות התוכניות עשוי להופיע דרך Get Help לפי גרסת Windows.",
+      "launchKind": "Open",
+      "target": "ms-settings:troubleshoot",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "system.app-compatibility"
+      ],
+      "notes": "הזמינות משתנה לפי גרסת Windows; הפותר עשוי להציע שינויי תאימות."
+    },
+    {
+      "id": "defender-update-events",
+      "name": "אירועי עדכון Microsoft Defender",
+      "category": "אבטחה",
+      "description": "חיפוש אירועי עדכון חתימות ומנוע Defender ביומן Operational.",
+      "launchKind": "CopyCommand",
+      "target": "Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 50 -ErrorAction SilentlyContinue | Where-Object { $_.Id -in 2000,2001,2002,2003,2004 } | Select-Object TimeCreated, Id, LevelDisplayName, Message | Format-List",
+      "risk": "בינוני",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "security.defender-update",
+        "security.defender"
+      ],
+      "notes": "ערוץ האירועים עשוי להיות חסר או מוגבל; הודעות עשויות לחשוף פרטי מערכת."
+    },
+    {
+      "id": "keyboard-mouse-settings",
+      "name": "הגדרות מקלדת ועכבר",
+      "category": "התקנים",
+      "description": "פתיחת הגדרות התקני קלט ואפשרויות Bluetooth והתקנים.",
+      "launchKind": "Open",
+      "target": "ms-settings:devices",
+      "risk": "נמוך",
+      "requiresAdministrator": false,
+      "mayChangeSystem": false,
+      "scenarioIds": [
+        "device.keyboard-mouse"
+      ],
+      "notes": "שינוי הגדרות נעשה על ידי המשתמש."
     }
   ]
 }
