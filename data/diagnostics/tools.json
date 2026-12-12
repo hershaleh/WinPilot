@@ -27,7 +27,11 @@
         "system.blue-screen",
         "system.shutdown",
         "system.device-errors",
-        "windows.update-failures"
+        "windows.update-failures",
+        "explorer.hangs",
+        "explorer.apk-icons",
+        "system.search",
+        "system.event-log-service"
       ],
       "notes": "אירועים עשויים להכיל שמות משתמשים, נתיבי קבצים ופרטי מערכת."
     },
