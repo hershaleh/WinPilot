@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private readonly DiagnosticService _diagnosticService = new();
     private readonly DiagnosticKnowledgeRepository _diagnosticRepository = new();
     private readonly DiagnosticProbeService _diagnosticProbeService = new();
+    private IReadOnlyList<DiagnosticToolDefinition> _diagnosticTools = [];
     private readonly ObservableCollection<DiscoveryFinding> _findings = [];
     private readonly ICollectionView _findingsView;
     private readonly IReadOnlyList<HiddenCapability> _allCapabilities = HiddenCapabilityCatalog.All;
@@ -29,6 +30,17 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        try
+        {
+            var toolCatalog = DiagnosticToolCatalog.Load();
+            _diagnosticTools = toolCatalog.Tools;
+            DiagnosticToolsItems.ItemsSource = _diagnosticTools;
+            DiagnosticToolsStatusText.Text = $"מאגר כלי אבחון {toolCatalog.CatalogVersion} · {_diagnosticTools.Count} כלים · {toolCatalog.Sources.Count} מקורות רשמיים";
+        }
+        catch (Exception ex)
+        {
+            DiagnosticToolsStatusText.Text = $"לא ניתן לטעון את קטלוג הכלים: {ex.Message}";
+        }
 
         _findingsView = CollectionViewSource.GetDefaultView(_findings);
         _findingsView.Filter = FilterFinding;
@@ -122,6 +134,64 @@ public partial class MainWindow : Window
         {
             DiagnosticStatusText.Text = $"הורדת המאגר נכשלה: {ex.Message}";
         }
+    }
+
+    private void DiagnosticToolsSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (DiagnosticToolsItems is null) return;
+        var query = DiagnosticToolsSearchBox.Text.Trim();
+        DiagnosticToolsItems.ItemsSource = string.IsNullOrWhiteSpace(query)
+            ? _diagnosticTools
+            : _diagnosticTools.Where(tool => $"{tool.Name} {tool.Category} {tool.Description} {tool.Notes} {string.Join(" ", tool.ScenarioIds)}".Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
+    }
+
+    private void OpenDiagnosticTool_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: DiagnosticToolDefinition tool }) return;
+        try
+        {
+            if (tool.LaunchKind == "External")
+            {
+                Process.Start(new ProcessStartInfo(tool.Target) { UseShellExecute = true });
+                return;
+            }
+            if (tool.LaunchKind != "Open")
+            {
+                ShowThemedDialog("הכלי אינו מופעל ישירות", "הפקודה זמינה להעתקה בלבד כדי שתוכל לבדוק אותה לפני ההרצה.");
+                return;
+            }
+            var (file, arguments) = tool.Target switch
+            {
+                "perfmon /rel" => ("perfmon.exe", "/rel"),
+                "eventvwr.msc" => ("eventvwr.msc", ""),
+                "devmgmt.msc" => ("devmgmt.msc", ""),
+                "services.msc" => ("services.msc", ""),
+                "taskschd.msc" => ("taskschd.msc", ""),
+                "wf.msc" => ("wf.msc", ""),
+                "perfmon.exe" => ("perfmon.exe", ""),
+                "resmon.exe" => ("resmon.exe", ""),
+                "ms-settings:windowsdefender" => ("ms-settings:windowsdefender", ""),
+                "ms-settings:troubleshoot" => ("ms-settings:troubleshoot", ""),
+                "ms-settings:windowsupdate" => ("ms-settings:windowsupdate", ""),
+                "msinfo32.exe" => ("msinfo32.exe", ""),
+                "dxdiag.exe" => ("dxdiag.exe", ""),
+                "mdsched.exe" => ("mdsched.exe", ""),
+                _ => throw new InvalidOperationException("יעד הפעלה אינו מאושר.")
+            };
+            if (tool.MayChangeSystem && MessageBox.Show(this, tool.Notes + Environment.NewLine + Environment.NewLine + "להמשיך לפתיחת הכלי?", "אישור פתיחת כלי אבחון", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            Process.Start(new ProcessStartInfo(file) { Arguments = arguments, UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ShowThemedDialog("לא ניתן לפתוח את הכלי", ex.Message);
+        }
+    }
+
+    private void CopyDiagnosticTool_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: DiagnosticToolDefinition { LaunchKind: "CopyCommand" } tool }) return;
+        Clipboard.SetText(tool.Target);
+        DiagnosticToolsStatusText.Text = $"הפקודה של {tool.Name} הועתקה. היא לא הורצה; יש לבדוק אותה לפני הפעלה.";
     }
 
     private void HiddenNav_Click(object sender, RoutedEventArgs e) => ShowPage(HiddenPage, "הגדרות ויכולות נסתרות");
