@@ -112,9 +112,20 @@ Check("diagnostic tool recommendation maps Explorer hang to Process Monitor and 
     DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "event-viewer") &&
     DiagnosticToolCatalog.GetRecommendedTools(toolCatalog.Tools, new[] { "explorer.hangs" }).Any(x => x.Id == "sysinternals-process-monitor"));
 Check("dangerous or arbitrary executable launch targets are rejected", ThrowsInvalidCatalog(toolCatalog, "notepad.exe"));
+Check("external links outside the approved vendor and Microsoft domains are rejected", ThrowsInvalidExternalCatalog(toolCatalog, "https://evil.example/download.exe"));
 var sourceCatalog = JsonDocument.Parse(File.ReadAllText(Path.Combine("data", "diagnostics", "sources.json"))).RootElement.GetProperty("sources").EnumerateArray().ToArray();
 Check("curated diagnostic source registry includes official, vendor, and community sources", sourceCatalog.Length >= 20 && sourceCatalog.Any(x => x.GetProperty("trustTier").GetString() == "Official") && sourceCatalog.Any(x => x.GetProperty("trustTier").GetString() == "Vendor") && sourceCatalog.Any(x => x.GetProperty("trustTier").GetString() == "Community"));
 Check("diagnostic source registry uses unique IDs and HTTPS URLs", sourceCatalog.Select(x => x.GetProperty("id").GetString()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == sourceCatalog.Length && sourceCatalog.All(x => Uri.TryCreate(x.GetProperty("url").GetString(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps));
+
+static bool ThrowsInvalidExternalCatalog(DiagnosticToolCatalogSnapshot original, string target)
+{
+    var json = JsonSerializer.Serialize(original with
+    {
+        Tools = original.Tools.Select(tool => tool.LaunchKind == "External" ? tool with { Target = target } : tool).ToArray()
+    });
+    try { DiagnosticToolCatalog.Parse(json); return false; }
+    catch (InvalidDataException) { return true; }
+}
 
 static bool ThrowsInvalidCatalog(DiagnosticToolCatalogSnapshot original, string target)
 {
